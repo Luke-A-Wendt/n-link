@@ -1,36 +1,59 @@
 # ------------------------------------------------------------------------------
 import sympy as sym
 
-n = 1
+n = 2
 
-a = []
 m = []
 I = []
+a = []
+
 for k in range(n+1):
-    m.append(sym.symbols('m_'+str(k)))
-    if k > 0:
-        a.append(sym.symbols('a_'+str(k)))
-        I.append(sym.symbols('I_'+str(k)))
-    else:
-        a.append(None)
-        I.append(None)
+    m.append(sym.Symbol('m_'+str(k)))
+    a.append(sym.Symbol('a_'+str(k)))
+    I.append(sym.Symbol('I_'+str(k)))
 
 t = sym.Symbol('t')
 
 q = []
-for k in range(n+1): # q= [x,theta]
+for k in range(n+1): # q = [ x, theta ]
     q.append(sym.symbols('q_'+str(k),cls=sym.Function))
 
-p_1_x = q[0](t) + a[1]*sym.cos(q[1](t))
-p_1_y = a[1]*sym.sin(q[1](t))
+zero = 0*q[0](t)
 
-T = (1/2)*m[0]*pow(q[0](t).diff(t),2)\
-+ (1/2) * m[1]* ( pow(p_1_x.diff(t),2) + pow(p_1_y.diff(t),2) )\
-+ I[1] * pow(q[1](t).diff(t),2)
+p_x = [q[0](t)]
+p_y = [zero]
+for j in range(1,n+1):
+    s_x = q[0](t)
+    s_y = zero
+    for i in range(1,j+1):
+        s_x += a[i]*sym.cos(q[i](t))
+        s_y += a[i]*sym.sin(q[i](t))
+    sym.pprint(s_x)
+    sym.pprint(s_y)
+    p_x.append(s_x)
+    p_y.append(s_y)
 
-V = 9.81 * m[1] * p_1_y
+T = 0
+for k in range(n+1):
+    dT = (1/2) * m[k] * ( pow(p_x[k].diff(t),2) + pow(p_y[k].diff(t),2) )
+    sym.pprint(dT)
+    T += dT
 
-L = sym.simplify(T - V)
+for k in range(n+1):
+    S = 0
+    for j in range(1,k+1):
+        S += q[j](t).diff(t) # theta_i'
+    dT = (1/2) * I[k] * pow(S,2)
+    sym.pprint(dT)
+    T += dT
+
+V = 0
+for k in range(n+1):
+    dV = 9.81 * m[k] * p_y[k]
+    sym.pprint(dV)
+    V += dV
+
+L = sym.simplify(T-V)
 
 def EL(L,q):# e.g., q_k = x(t)
     r = []
@@ -45,29 +68,22 @@ def EL(L,q):# e.g., q_k = x(t)
 
 r = EL(L,q)
 
-print(r)
+r[0] += sym.Symbol('u')
 
-q_0, dq_0, ddq_0, q_1, dq_1, ddq_1 =\
-sym.symbols('q_0, dq_0, ddq_0, q_1, dq_1, ddq_1')
+q_ = []
+dq_ = []
+ddq_ = []
+for k in range(n+1):
+    q_.append(sym.Symbol('q_'+str(k)))
+    dq_.append(sym.Symbol('dq_'+str(k)))
+    ddq_.append(sym.Symbol('ddq_'+str(k)))
 
-q = []
-dq = []
-ddq = []
-for k in range(1+1):
-    q.append(sym.Symbol('q_'+str(k)))
-    dq.append(sym.Symbol('dq_'+str(k)))
-    ddq.append(sym.Symbol('ddq_'+str(k)))
+for j in range(n+1):
+    for k in range(n+1):
+        r[j] = r[j].subs(sym.Derivative(q[k](t),(t,2)),ddq_[k])
+        r[j] = r[j].subs(sym.Derivative(q[k](t),(t,1)),dq_[k])
+        r[j] = r[j].subs(q[k](t),q_[k])
 
-# r_0 = r_0.subs(sym.Derivative(x(t),(t,2)),ddq_0)
-# r_0 = r_0.subs(sym.Derivative(x(t),(t,1)),dq_0)
-
-# r_0 = r_0.subs(theta_1(t),q_1)
-# r_0 = r_0.subs(sym.Derivative(theta_1(t),(t,1)),dq_1)
-# r_0 = r_0.subs(sym.Derivative(theta_1(t),(t,2)),ddq_1)
-
-# r_1 = r_1.subs(sym.Derivative(x(t),(t,1)),dq_0)
-# r_1 = r_1.subs(sym.Derivative(x(t),(t,2)),ddq_0)
-
-# r_1 = r_1.subs(theta_1(t),q_1)
-# r_1 = r_1.subs(sym.Derivative(theta_1(t),(t,1)),dq_1)
-# r_1 = r_1.subs(sym.Derivative(theta_1(t),(t,2)),ddq_1)
+for r_ in r:
+    print('-'*80)
+    print(r_)
