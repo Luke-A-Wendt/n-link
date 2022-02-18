@@ -10,7 +10,7 @@ a = []
 for k in range(n+1):
     m.append(sym.Symbol('m_'+str(k)))
     a.append(sym.Symbol('a_'+str(k)))
-    I.append(sym.Symbol('I_'+str(k)))
+    I.append(m[k]*pow(a[k],2))# I = m*a^2 <-- add a_cm[k] and I[k]
 
 t = sym.Symbol('t')
 
