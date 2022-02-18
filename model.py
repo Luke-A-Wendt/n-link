@@ -55,8 +55,7 @@ for k in range(n+1):
 L_list = []
 for k in range(n+1):
     L_k = sym.simplify(T_list[k]-V_list[k])
-    L_list.append(L_k)
-    print(L_k,'\n'*2)
+    L_list.append(sym.simplify(L_k))
 
 L = sym.simplify(T-V)
 
@@ -71,6 +70,10 @@ def EL(L,q):# e.g., q_k = x(t)
                             ).diff(t)))
     return r
 
+# r_list = []
+# for L_k in L_list:
+#     r_list.append(EL(L_k,q))
+
 r = EL(L,q)
 
 r[0] += sym.Symbol('u[k]')
@@ -82,13 +85,13 @@ q_ = []
 dq_ = []
 ddq_ = []
 for j in range(n+1):
-    q_.append(sym.Symbol('q_'+str(j)+'[k]'))
-    dq_.append(sym.Symbol('(q_'+str(j)+'[k+1]-q_'+str(j)+'[k])/h'))
-    ddq_.append(sym.Symbol('(2*q_'+str(j)+'[k] - q_'+str(j)+'[k-1]-q_'+str(j)+\
-        '[k+1])/pow(h,2)'))
+    q_.append(sym.Symbol('q_'+str(j)))
+    dq_.append(sym.Symbol('dq_'+str(j)))
+    ddq_.append(sym.Symbol('ddq_'+str(j)))
 
 for j in range(n+1):
     for k in range(n+1):
+
         r[j] = r[j].subs(sym.Derivative(q[k](t),(t,2)),ddq_[k])
         r[j] = r[j].subs(sym.Derivative(q[k](t),(t,1)),dq_[k])
         r[j] = r[j].subs(q[k](t),q_[k])
@@ -96,16 +99,37 @@ for j in range(n+1):
         p_x[j] = p_x[j].subs(q[k](t),q_[k])
         p_y[j] = p_y[j].subs(q[k](t),q_[k])
 
+        L_list[j] = L_list[j].subs(sym.Derivative(q[k](t),(t,2)),ddq_[k])
+        L_list[j] = L_list[j].subs(sym.Derivative(q[k](t),(t,1)),dq_[k])
+        L_list[j] = L_list[j].subs(q[k](t),q_[k])
+
+        # for i in range(n+1):
+
+        #     r_list[j][i] =\
+        #         r_list[j][i].subs(sym.Derivative(q[k](t),(t,2)),ddq_[k])
+        #     r_list[j][i] =\
+        #         r_list[j][i].subs(sym.Derivative(q[k](t),(t,1)),dq_[k])
+        #     r_list[j][i] =\
+        #         r_list[j][i].subs(q[k](t),q_[k])
+
 f = open('model.txt','a')
 
 f.write(str(n)+'-link model '+'-'*80+'\n'*2)
 
 for k in range(n+1):
-    f.write('p_x['+str(k)+'] = '+str(p_x[k]) + '\n'*2)
-    f.write('p_y['+str(k)+'] = '+str(p_y[k]) + '\n'*2)
+    f.write('p_x_'+str(k)+' = '+str(p_x[k]) + '\n'*2)
+    f.write('p_y_'+str(k)+' = '+str(p_y[k]) + '\n'*2)
+
+for k in range(n+1):
+    f.write('L_'+str(k)+' = '+str(L_list[k]) + '\n'*2)
+
+# for j in range(n+1):
+#     for k in range(n+1):
+#         f.write('r['+str(j)+']['+str(k)+'] = '+str(r_list[j][k]) + '\n'*2)
+#         f.write('r['+str(j)+']['+str(k)+'] = '+str(r_list[j][k]) + '\n'*2)
 
 for k in range(len(r)):
-    f.write('r['+str(k)+'] = ')
+    f.write('r_'+str(k)+' = ')
     f.write(str(r[k]))
     f.write('\n'*2)
 
