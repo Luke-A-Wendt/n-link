@@ -68,7 +68,7 @@ def print_model(n):
 
     r = EL(L,q)
 
-    r[0] += sym.Symbol('u')
+    r[0] += sym.Symbol('u[k]')
 
     q_ = []
     dq_ = []
