@@ -1,52 +1,66 @@
-2-link model --------------------------------------------------------------------------------
+px0=q0
+py0=0
 
-p_x[0] = q_0
+px1=b1*cos(q1)+q0
+py1=b1*sin(q1)
 
-p_y[0] = 0
+px2=a1*cos(q1)+b2*cos(q2)+q0
+py2=a1*sin(q1)+b2*sin(q2)
 
-p_x[1] = b_1*cos(q_1) + q_0
+px3=a1*cos(q1)+a2*cos(q2)+b3*cos(q3)+q0
+py3=a1*sin(q1)+a2*sin(q2)+b3*sin(q3)
 
-p_y[1] = b_1*sin(q_1)
+px4=a1*cos(q1)+a2*cos(q2)+a3*cos(q3)+b4*cos(q4)+q0
+py4=a1*sin(q1)+a2*sin(q2)+a3*sin(q3)+b4*sin(q4)
 
-p_x[2] = a_1*cos(q_1) + b_2*cos(q_2) + q_0
+px5=a1*cos(q1)+a2*cos(q2)+a3*cos(q3)+a4*cos(q4)+b5*cos(q5)+q0
+py5=a1*sin(q1)+a2*sin(q2)+a3*sin(q3)+a4*sin(q4)+b5*sin(q5)
 
-p_y[2] = a_1*sin(q_1) + b_2*sin(q_2)
+T0=0.5*dq0**2*m0
+T1=0.5*I1*dq1**2+0.5*m1*(b1**2*dq1**2-2*b1*dq0*dq1*sin(q1)+dq0**2)
+T2=0.5*I2*(dq1+dq2)**2+0.5*m2*(a1**2*dq1**2+2*a1*b2*dq1*dq2*cos(q1-q2)-2*a1*dq0*dq1*sin(q1)+b2**2*dq2**2-2*b2*dq0*dq2*sin(q2)+dq0**2)
+T3=0.5*I3*(dq1+dq2+dq3)**2+0.5*m3*((a1*dq1*cos(q1)+a2*dq2*cos(q2)+b3*dq3*cos(q3))**2+(a1*dq1*sin(q1)+a2*dq2*sin(q2)+b3*dq3*sin(q3)-dq0)**2)
+T4=0.5*I4*(dq1+dq2+dq3+dq4)**2+0.5*m4*((a1*dq1*cos(q1)+a2*dq2*cos(q2)+a3*dq3*cos(q3)+b4*dq4*cos(q4))**2+(a1*dq1*sin(q1)+a2*dq2*sin(q2)+a3*dq3*sin(q3)+b4*dq4*sin(q4)-dq0)**2)
+T5=0.5*I5*(dq1+dq2+dq3+dq4+dq5)**2+0.5*m5*((a1*dq1*cos(q1)+a2*dq2*cos(q2)+a3*dq3*cos(q3)+a4*dq4*cos(q4)+b5*dq5*cos(q5))**2+(a1*dq1*sin(q1)+a2*dq2*sin(q2)+a3*dq3*sin(q3)+a4*dq4*sin(q4)+b5*dq5*sin(q5)-dq0)**2)
 
-L_0 = 0.5*dq_0**2*m_0
+V0=0
+V1=9.81*b1*m1*sin(q1)
+V2=9.81*m2*(a1*sin(q1)+b2*sin(q2))
+V3=9.81*m3*(a1*sin(q1)+a2*sin(q2)+b3*sin(q3))
+V4=9.81*m4*(a1*sin(q1)+a2*sin(q2)+a3*sin(q3)+b4*sin(q4))
+V5=9.81*m5*(a1*sin(q1)+a2*sin(q2)+a3*sin(q3)+a4*sin(q4)+b5*sin(q5))
 
-L_1 = 0.5*I_1*dq_1**2 - 9.81*b_1*m_1*sin(q_1) + 0.5*m_1*(b_1**2*dq_1**2 - 2*b_1*dq_0*dq_1*sin(q_1) + dq_0**2)
+1------------------------------------------------------------------------------
 
-L_2 = 0.5*I_2*(dq_1 + dq_2)**2 - 9.81*m_2*(a_1*sin(q_1) + b_2*sin(q_2)) + 0.5*m_2*(a_1**2*dq_1**2 + 2*a_1*b_2*dq_1*dq_2*cos(q_1 - q_2) - 2*a_1*dq_0*dq_1*sin(q_1) + b_2**2*dq_2**2 - 2*b_2*dq_0*dq_2*sin(q_2) + dq_0**2)
+r0=-ddq0*m0+m1*(b1*ddq1*sin(q1)+b1*dq1**2*cos(q1)-ddq0)+u
+r1=-I1*ddq1-b1**2*ddq1*m1+b1*ddq0*m1*sin(q1)-9.81*b1*m1*cos(q1)
 
-r[0] = -1.0*ddq_0*m_0 + m_1*(b_1*ddq_1*sin(q_1) + b_1*dq_1**2*cos(q_1) - ddq_0) + m_2*(a_1*ddq_1*sin(q_1) + a_1*dq_1**2*cos(q_1) + b_2*ddq_2*sin(q_2) + b_2*dq_2**2*cos(q_2) - ddq_0) + u[k]
+2------------------------------------------------------------------------------
 
-r[1] = -1.0*I_1*ddq_1 - 1.0*I_2*ddq_1 - 1.0*I_2*ddq_2 - 1.0*a_1**2*ddq_1*m_2 - 1.0*a_1*b_2*ddq_2*m_2*cos(q_1 - q_2) - 1.0*a_1*b_2*dq_2**2*m_2*sin(q_1 - q_2) + 1.0*a_1*ddq_0*m_2*sin(q_1) - 9.81*a_1*m_2*cos(q_1) - 1.0*b_1**2*ddq_1*m_1 + 1.0*b_1*ddq_0*m_1*sin(q_1) - 9.81*b_1*m_1*cos(q_1)
+r0=-ddq0*m0+m1*(b1*ddq1*sin(q1)+b1*dq1**2*cos(q1)-ddq0)+m2*(a1*ddq1*sin(q1)+a1*dq1**2*cos(q1)+b2*ddq2*sin(q2)+b2*dq2**2*cos(q2)-ddq0)+u
+r1=-I1*ddq1-I2*ddq1-I2*ddq2-a1**2*ddq1*m2-a1*b2*ddq2*m2*cos(q1-q2)-a1*b2*dq2**2*m2*sin(q1-q2)+a1*ddq0*m2*sin(q1)-9.81*a1*m2*cos(q1)-b1**2*ddq1*m1+b1*ddq0*m1*sin(q1)-9.81*b1*m1*cos(q1)
+r2=-I2*ddq1-I2*ddq2-a1*b2*ddq1*m2*cos(q1-q2)+a1*b2*dq1**2*m2*sin(q1-q2)-b2**2*ddq2*m2+b2*ddq0*m2*sin(q2)-9.81*b2*m2*cos(q2)
 
-r[2] = -1.0*I_2*ddq_1 - 1.0*I_2*ddq_2 - 1.0*a_1*b_2*ddq_1*m_2*cos(q_1 - q_2) + 1.0*a_1*b_2*dq_1**2*m_2*sin(q_1 - q_2) - 1.0*b_2**2*ddq_2*m_2 + 1.0*b_2*ddq_0*m_2*sin(q_2) - 9.81*b_2*m_2*cos(q_2)
+3------------------------------------------------------------------------------
 
-2-link model --------------------------------------------------------------------------------
+r0=-ddq0*m0+m1*(b1*ddq1*sin(q1)+b1*dq1**2*cos(q1)-ddq0)+m2*(a1*ddq1*sin(q1)+a1*dq1**2*cos(q1)+b2*ddq2*sin(q2)+b2*dq2**2*cos(q2)-ddq0)+m3*(a1*ddq1*sin(q1)+a1*dq1**2*cos(q1)+a2*ddq2*sin(q2)+a2*dq2**2*cos(q2)+b3*ddq3*sin(q3)+b3*dq3**2*cos(q3)-ddq0)+u
+r1=-I1*ddq1-I2*ddq1-I2*ddq2-I3*ddq1-I3*ddq2-I3*ddq3-a1**2*ddq1*m2-a1**2*ddq1*m3-a1*a2*ddq2*m3*cos(q1-q2)-a1*a2*dq2**2*m3*sin(q1-q2)-a1*b2*ddq2*m2*cos(q1-q2)-a1*b2*dq2**2*m2*sin(q1-q2)-a1*b3*ddq3*m3*cos(q1-q3)-a1*b3*dq3**2*m3*sin(q1-q3)+a1*ddq0*m2*sin(q1)+a1*ddq0*m3*sin(q1)-9.81*a1*m2*cos(q1)-9.81*a1*m3*cos(q1)-b1**2*ddq1*m1+b1*ddq0*m1*sin(q1)-9.81*b1*m1*cos(q1)
+r2=-I2*ddq1-I2*ddq2-I3*ddq1-I3*ddq2-I3*ddq3-a1*a2*ddq1*m3*cos(q1-q2)+a1*a2*dq1**2*m3*sin(q1-q2)-a1*b2*ddq1*m2*cos(q1-q2)+a1*b2*dq1**2*m2*sin(q1-q2)-a2**2*ddq2*m3-a2*b3*ddq3*m3*cos(q2-q3)-a2*b3*dq3**2*m3*sin(q2-q3)+a2*ddq0*m3*sin(q2)-9.81*a2*m3*cos(q2)-b2**2*ddq2*m2+b2*ddq0*m2*sin(q2)-9.81*b2*m2*cos(q2)
+r3=-I3*ddq1-I3*ddq2-I3*ddq3-a1*b3*ddq1*m3*cos(q1-q3)+a1*b3*dq1**2*m3*sin(q1-q3)-a2*b3*ddq2*m3*cos(q2-q3)+a2*b3*dq2**2*m3*sin(q2-q3)-b3**2*ddq3*m3+b3*ddq0*m3*sin(q3)-9.81*b3*m3*cos(q3)
 
-p_x_0 = q_0
+4------------------------------------------------------------------------------
 
-p_y_0 = 0
+r0=-ddq0*m0+m1*(b1*ddq1*sin(q1)+b1*dq1**2*cos(q1)-ddq0)+m2*(a1*ddq1*sin(q1)+a1*dq1**2*cos(q1)+b2*ddq2*sin(q2)+b2*dq2**2*cos(q2)-ddq0)+m3*(a1*ddq1*sin(q1)+a1*dq1**2*cos(q1)+a2*ddq2*sin(q2)+a2*dq2**2*cos(q2)+b3*ddq3*sin(q3)+b3*dq3**2*cos(q3)-ddq0)+m4*(a1*ddq1*sin(q1)+a1*dq1**2*cos(q1)+a2*ddq2*sin(q2)+a2*dq2**2*cos(q2)+a3*ddq3*sin(q3)+a3*dq3**2*cos(q3)+b4*ddq4*sin(q4)+b4*dq4**2*cos(q4)-ddq0)+u
+r1=-I1*ddq1-I2*ddq1-I2*ddq2-I3*ddq1-I3*ddq2-I3*ddq3-I4*ddq1-I4*ddq2-I4*ddq3-I4*ddq4-a1**2*ddq1*m2-a1**2*ddq1*m3-a1**2*ddq1*m4-a1*a2*ddq2*m3*cos(q1-q2)-a1*a2*ddq2*m4*cos(q1-q2)-a1*a2*dq2**2*m3*sin(q1-q2)-a1*a2*dq2**2*m4*sin(q1-q2)-a1*a3*ddq3*m4*cos(q1-q3)-a1*a3*dq3**2*m4*sin(q1-q3)-a1*b2*ddq2*m2*cos(q1-q2)-a1*b2*dq2**2*m2*sin(q1-q2)-a1*b3*ddq3*m3*cos(q1-q3)-a1*b3*dq3**2*m3*sin(q1-q3)-a1*b4*ddq4*m4*cos(q1-q4)-a1*b4*dq4**2*m4*sin(q1-q4)+a1*ddq0*m2*sin(q1)+a1*ddq0*m3*sin(q1)+a1*ddq0*m4*sin(q1)-9.81*a1*m2*cos(q1)-9.81*a1*m3*cos(q1)-9.81*a1*m4*cos(q1)-b1**2*ddq1*m1+b1*ddq0*m1*sin(q1)-9.81*b1*m1*cos(q1)
+r2=-I2*ddq1-I2*ddq2-I3*ddq1-I3*ddq2-I3*ddq3-I4*ddq1-I4*ddq2-I4*ddq3-I4*ddq4-a1*a2*ddq1*m3*cos(q1-q2)-a1*a2*ddq1*m4*cos(q1-q2)+a1*a2*dq1**2*m3*sin(q1-q2)+a1*a2*dq1**2*m4*sin(q1-q2)-a1*b2*ddq1*m2*cos(q1-q2)+a1*b2*dq1**2*m2*sin(q1-q2)-a2**2*ddq2*m3-a2**2*ddq2*m4-a2*a3*ddq3*m4*cos(q2-q3)-a2*a3*dq3**2*m4*sin(q2-q3)-a2*b3*ddq3*m3*cos(q2-q3)-a2*b3*dq3**2*m3*sin(q2-q3)-a2*b4*ddq4*m4*cos(q2-q4)-a2*b4*dq4**2*m4*sin(q2-q4)+a2*ddq0*m3*sin(q2)+a2*ddq0*m4*sin(q2)-9.81*a2*m3*cos(q2)-9.81*a2*m4*cos(q2)-b2**2*ddq2*m2+b2*ddq0*m2*sin(q2)-9.81*b2*m2*cos(q2)
+r3=-I3*ddq1-I3*ddq2-I3*ddq3-I4*ddq1-I4*ddq2-I4*ddq3-I4*ddq4-a1*a3*ddq1*m4*cos(q1-q3)+a1*a3*dq1**2*m4*sin(q1-q3)-a1*b3*ddq1*m3*cos(q1-q3)+a1*b3*dq1**2*m3*sin(q1-q3)-a2*a3*ddq2*m4*cos(q2-q3)+a2*a3*dq2**2*m4*sin(q2-q3)-a2*b3*ddq2*m3*cos(q2-q3)+a2*b3*dq2**2*m3*sin(q2-q3)-a3**2*ddq3*m4-a3*b4*ddq4*m4*cos(q3-q4)-a3*b4*dq4**2*m4*sin(q3-q4)+a3*ddq0*m4*sin(q3)-9.81*a3*m4*cos(q3)-b3**2*ddq3*m3+b3*ddq0*m3*sin(q3)-9.81*b3*m3*cos(q3)
+r4=-I4*ddq1-I4*ddq2-I4*ddq3-I4*ddq4-a1*b4*ddq1*m4*cos(q1-q4)+a1*b4*dq1**2*m4*sin(q1-q4)-a2*b4*ddq2*m4*cos(q2-q4)+a2*b4*dq2**2*m4*sin(q2-q4)-a3*b4*ddq3*m4*cos(q3-q4)+a3*b4*dq3**2*m4*sin(q3-q4)-b4**2*ddq4*m4+b4*ddq0*m4*sin(q4)-9.81*b4*m4*cos(q4)5-linkmodel--------------------------------------------------------------------------------
 
-p_x_1 = b_1*cos(q_1) + q_0
+5------------------------------------------------------------------------------
 
-p_y_1 = b_1*sin(q_1)
-
-p_x_2 = a_1*cos(q_1) + b_2*cos(q_2) + q_0
-
-p_y_2 = a_1*sin(q_1) + b_2*sin(q_2)
-
-L_0 = 0.5*dq_0**2*m_0
-
-L_1 = 0.5*I_1*dq_1**2 - 9.81*b_1*m_1*sin(q_1) + 0.5*m_1*(b_1**2*dq_1**2 - 2*b_1*dq_0*dq_1*sin(q_1) + dq_0**2)
-
-L_2 = 0.5*I_2*(dq_1 + dq_2)**2 - 9.81*m_2*(a_1*sin(q_1) + b_2*sin(q_2)) + 0.5*m_2*(a_1**2*dq_1**2 + 2*a_1*b_2*dq_1*dq_2*cos(q_1 - q_2) - 2*a_1*dq_0*dq_1*sin(q_1) + b_2**2*dq_2**2 - 2*b_2*dq_0*dq_2*sin(q_2) + dq_0**2)
-
-r_0 = -1.0*ddq_0*m_0 + m_1*(b_1*ddq_1*sin(q_1) + b_1*dq_1**2*cos(q_1) - ddq_0) + m_2*(a_1*ddq_1*sin(q_1) + a_1*dq_1**2*cos(q_1) + b_2*ddq_2*sin(q_2) + b_2*dq_2**2*cos(q_2) - ddq_0) + u[k]
-
-r_1 = -1.0*I_1*ddq_1 - 1.0*I_2*ddq_1 - 1.0*I_2*ddq_2 - 1.0*a_1**2*ddq_1*m_2 - 1.0*a_1*b_2*ddq_2*m_2*cos(q_1 - q_2) - 1.0*a_1*b_2*dq_2**2*m_2*sin(q_1 - q_2) + 1.0*a_1*ddq_0*m_2*sin(q_1) - 9.81*a_1*m_2*cos(q_1) - 1.0*b_1**2*ddq_1*m_1 + 1.0*b_1*ddq_0*m_1*sin(q_1) - 9.81*b_1*m_1*cos(q_1)
-
-r_2 = -1.0*I_2*ddq_1 - 1.0*I_2*ddq_2 - 1.0*a_1*b_2*ddq_1*m_2*cos(q_1 - q_2) + 1.0*a_1*b_2*dq_1**2*m_2*sin(q_1 - q_2) - 1.0*b_2**2*ddq_2*m_2 + 1.0*b_2*ddq_0*m_2*sin(q_2) - 9.81*b_2*m_2*cos(q_2)
-
+r0=-ddq0*m0+m1*(b1*ddq1*sin(q1)+b1*dq1**2*cos(q1)-ddq0)+m2*(a1*ddq1*sin(q1)+a1*dq1**2*cos(q1)+b2*ddq2*sin(q2)+b2*dq2**2*cos(q2)-ddq0)+m3*(a1*ddq1*sin(q1)+a1*dq1**2*cos(q1)+a2*ddq2*sin(q2)+a2*dq2**2*cos(q2)+b3*ddq3*sin(q3)+b3*dq3**2*cos(q3)-ddq0)+m4*(a1*ddq1*sin(q1)+a1*dq1**2*cos(q1)+a2*ddq2*sin(q2)+a2*dq2**2*cos(q2)+a3*ddq3*sin(q3)+a3*dq3**2*cos(q3)+b4*ddq4*sin(q4)+b4*dq4**2*cos(q4)-ddq0)+m5*(a1*ddq1*sin(q1)+a1*dq1**2*cos(q1)+a2*ddq2*sin(q2)+a2*dq2**2*cos(q2)+a3*ddq3*sin(q3)+a3*dq3**2*cos(q3)+a4*ddq4*sin(q4)+a4*dq4**2*cos(q4)+b5*ddq5*sin(q5)+b5*dq5**2*cos(q5)-ddq0)+u
+r1=-I1*ddq1-I2*ddq1-I2*ddq2-I3*ddq1-I3*ddq2-I3*ddq3-I4*ddq1-I4*ddq2-I4*ddq3-I4*ddq4-I5*ddq1-I5*ddq2-I5*ddq3-I5*ddq4-I5*ddq5-a1**2*ddq1*m2-a1**2*ddq1*m3-a1**2*ddq1*m4-a1**2*ddq1*m5-a1*a2*ddq2*m3*cos(q1-q2)-a1*a2*ddq2*m4*cos(q1-q2)-a1*a2*ddq2*m5*cos(q1-q2)-a1*a2*dq2**2*m3*sin(q1-q2)-a1*a2*dq2**2*m4*sin(q1-q2)-a1*a2*dq2**2*m5*sin(q1-q2)-a1*a3*ddq3*m4*cos(q1-q3)-a1*a3*ddq3*m5*cos(q1-q3)-a1*a3*dq3**2*m4*sin(q1-q3)-a1*a3*dq3**2*m5*sin(q1-q3)-a1*a4*ddq4*m5*cos(q1-q4)-a1*a4*dq4**2*m5*sin(q1-q4)-a1*b2*ddq2*m2*cos(q1-q2)-a1*b2*dq2**2*m2*sin(q1-q2)-a1*b3*ddq3*m3*cos(q1-q3)-a1*b3*dq3**2*m3*sin(q1-q3)-a1*b4*ddq4*m4*cos(q1-q4)-a1*b4*dq4**2*m4*sin(q1-q4)-a1*b5*ddq5*m5*cos(q1-q5)-a1*b5*dq5**2*m5*sin(q1-q5)+a1*ddq0*m2*sin(q1)+a1*ddq0*m3*sin(q1)+a1*ddq0*m4*sin(q1)+a1*ddq0*m5*sin(q1)-9.81*a1*m2*cos(q1)-9.81*a1*m3*cos(q1)-9.81*a1*m4*cos(q1)-9.81*a1*m5*cos(q1)-b1**2*ddq1*m1+b1*ddq0*m1*sin(q1)-9.81*b1*m1*cos(q1)
+r2=-I2*ddq1-I2*ddq2-I3*ddq1-I3*ddq2-I3*ddq3-I4*ddq1-I4*ddq2-I4*ddq3-I4*ddq4-I5*ddq1-I5*ddq2-I5*ddq3-I5*ddq4-I5*ddq5-a1*a2*ddq1*m3*cos(q1-q2)-a1*a2*ddq1*m4*cos(q1-q2)-a1*a2*ddq1*m5*cos(q1-q2)+a1*a2*dq1**2*m3*sin(q1-q2)+a1*a2*dq1**2*m4*sin(q1-q2)+a1*a2*dq1**2*m5*sin(q1-q2)-a1*b2*ddq1*m2*cos(q1-q2)+a1*b2*dq1**2*m2*sin(q1-q2)-a2**2*ddq2*m3-a2**2*ddq2*m4-a2**2*ddq2*m5-a2*a3*ddq3*m4*cos(q2-q3)-a2*a3*ddq3*m5*cos(q2-q3)-a2*a3*dq3**2*m4*sin(q2-q3)-a2*a3*dq3**2*m5*sin(q2-q3)-a2*a4*ddq4*m5*cos(q2-q4)-a2*a4*dq4**2*m5*sin(q2-q4)-a2*b3*ddq3*m3*cos(q2-q3)-a2*b3*dq3**2*m3*sin(q2-q3)-a2*b4*ddq4*m4*cos(q2-q4)-a2*b4*dq4**2*m4*sin(q2-q4)-a2*b5*ddq5*m5*cos(q2-q5)-a2*b5*dq5**2*m5*sin(q2-q5)+a2*ddq0*m3*sin(q2)+a2*ddq0*m4*sin(q2)+a2*ddq0*m5*sin(q2)-9.81*a2*m3*cos(q2)-9.81*a2*m4*cos(q2)-9.81*a2*m5*cos(q2)-b2**2*ddq2*m2+b2*ddq0*m2*sin(q2)-9.81*b2*m2*cos(q2)
+r3=-I3*ddq1-I3*ddq2-I3*ddq3-I4*ddq1-I4*ddq2-I4*ddq3-I4*ddq4-I5*ddq1-I5*ddq2-I5*ddq3-I5*ddq4-I5*ddq5-a1*a3*ddq1*m4*cos(q1-q3)-a1*a3*ddq1*m5*cos(q1-q3)+a1*a3*dq1**2*m4*sin(q1-q3)+a1*a3*dq1**2*m5*sin(q1-q3)-a1*b3*ddq1*m3*cos(q1-q3)+a1*b3*dq1**2*m3*sin(q1-q3)-a2*a3*ddq2*m4*cos(q2-q3)-a2*a3*ddq2*m5*cos(q2-q3)+a2*a3*dq2**2*m4*sin(q2-q3)+a2*a3*dq2**2*m5*sin(q2-q3)-a2*b3*ddq2*m3*cos(q2-q3)+a2*b3*dq2**2*m3*sin(q2-q3)-a3**2*ddq3*m4-a3**2*ddq3*m5-a3*a4*ddq4*m5*cos(q3-q4)-a3*a4*dq4**2*m5*sin(q3-q4)-a3*b4*ddq4*m4*cos(q3-q4)-a3*b4*dq4**2*m4*sin(q3-q4)-a3*b5*ddq5*m5*cos(q3-q5)-a3*b5*dq5**2*m5*sin(q3-q5)+a3*ddq0*m4*sin(q3)+a3*ddq0*m5*sin(q3)-9.81*a3*m4*cos(q3)-9.81*a3*m5*cos(q3)-b3**2*ddq3*m3+b3*ddq0*m3*sin(q3)-9.81*b3*m3*cos(q3)
+r4=-I4*ddq1-I4*ddq2-I4*ddq3-I4*ddq4-I5*ddq1-I5*ddq2-I5*ddq3-I5*ddq4-I5*ddq5-a1*a4*ddq1*m5*cos(q1-q4)+a1*a4*dq1**2*m5*sin(q1-q4)-a1*b4*ddq1*m4*cos(q1-q4)+a1*b4*dq1**2*m4*sin(q1-q4)-a2*a4*ddq2*m5*cos(q2-q4)+a2*a4*dq2**2*m5*sin(q2-q4)-a2*b4*ddq2*m4*cos(q2-q4)+a2*b4*dq2**2*m4*sin(q2-q4)-a3*a4*ddq3*m5*cos(q3-q4)+a3*a4*dq3**2*m5*sin(q3-q4)-a3*b4*ddq3*m4*cos(q3-q4)+a3*b4*dq3**2*m4*sin(q3-q4)-a4**2*ddq4*m5-a4*b5*ddq5*m5*cos(q4-q5)-a4*b5*dq5**2*m5*sin(q4-q5)+a4*ddq0*m5*sin(q4)-9.81*a4*m5*cos(q4)-b4**2*ddq4*m4+b4*ddq0*m4*sin(q4)-9.81*b4*m4*cos(q4)
+r5=-I5*ddq1-I5*ddq2-I5*ddq3-I5*ddq4-I5*ddq5-a1*b5*ddq1*m5*cos(q1-q5)+a1*b5*dq1**2*m5*sin(q1-q5)-a2*b5*ddq2*m5*cos(q2-q5)+a2*b5*dq2**2*m5*sin(q2-q5)-a3*b5*ddq3*m5*cos(q3-q5)+a3*b5*dq3**2*m5*sin(q3-q5)-a4*b5*ddq4*m5*cos(q4-q5)+a4*b5*dq4**2*m5*sin(q4-q5)-b5**2*ddq5*m5+b5*ddq0*m5*sin(q5)-9.81*b5*m5*cos(q5)
