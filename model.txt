@@ -1,19 +1,15 @@
 px0=q0
-py0=0
-
 px1=b1*cos(q1)+q0
-py1=b1*sin(q1)
-
 px2=a1*cos(q1)+b2*cos(q2)+q0
-py2=a1*sin(q1)+b2*sin(q2)
-
 px3=a1*cos(q1)+a2*cos(q2)+b3*cos(q3)+q0
-py3=a1*sin(q1)+a2*sin(q2)+b3*sin(q3)
-
 px4=a1*cos(q1)+a2*cos(q2)+a3*cos(q3)+b4*cos(q4)+q0
-py4=a1*sin(q1)+a2*sin(q2)+a3*sin(q3)+b4*sin(q4)
-
 px5=a1*cos(q1)+a2*cos(q2)+a3*cos(q3)+a4*cos(q4)+b5*cos(q5)+q0
+
+py0=0
+py1=b1*sin(q1)
+py2=a1*sin(q1)+b2*sin(q2)
+py3=a1*sin(q1)+a2*sin(q2)+b3*sin(q3)
+py4=a1*sin(q1)+a2*sin(q2)+a3*sin(q3)+b4*sin(q4)
 py5=a1*sin(q1)+a2*sin(q2)+a3*sin(q3)+a4*sin(q4)+b5*sin(q5)
 
 T0=0.5*dq0**2*m0
