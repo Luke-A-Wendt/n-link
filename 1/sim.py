@@ -1,47 +1,55 @@
 import math
 import casadi
-n = 100# samples
+
+n = 50# samples
 
 # model parameters -------------------------------------------------------------
-m   = 0.41
-l   = 0.22
-I   = 0.116
-c   = 0.005
 
-# initial conditions -----------------------------------------------------------
-
-x_0         = 0
-dx_0        = 0
-theta_0     = math.pi
-dtheta_0    = 0
+m_0 = 1
+m_1 = 1
+a_1 = 1
+b_1 = 1
+I_1 = 1
 
 # time step constraints --------------------------------------------------------
 
-h_min = 0.001
-h_max = 1.0
+h_min = 0.0001
+h_max = 0.1
 h_avg = (h_max+h_min)/2.0
-h=0.1
+
+# bounds -----------------------------------------------------------------------
+
+x_max = 1
+x_min = -x_max
+
+dx_max = 1
+dx_min = - dx_max
+
+ddx_max = 1
+ddx_min = - ddx_max
 
 # variables --------------------------------------------------------------------
 
-z_1     = []
-z_2     = []
-z_3     = []
-z_4     = []
+q_0     = []
+q_1     = []
+
+dq_0     = []
+dq_1     = []
+
 u       = []
 
 for k in range(n):# system variables
 
-    # state space
-    z_1.append(casadi.MX.sym('z_1_'+str(k)))    # x
-    z_2.append(casadi.MX.sym('z_2_'+str(k)))    # x'
-    z_3.append(casadi.MX.sym('z_3_'+str(k)))    # theta
-    z_4.append(casadi.MX.sym('z_4_'+str(k)))    # theta'
+    q_0.append(casadi.MX.sym('q_0_'+str(k)))
+    q_1.append(casadi.MX.sym('q_1_'+str(k)))
+
+    dq_0.append(casadi.MX.sym('dq_0_'+str(k)))
+    dq_1.append(casadi.MX.sym('dq_1_'+str(k)))
 
     # input
     u.append(casadi.MX.sym('u_'+str(k)))
 
-# h = casadi.MX.sym('h')
+h = casadi.MX.sym('h')
 
 # variable vector --------------------------------------------------------------
 
@@ -50,23 +58,16 @@ x_init = []
 
 for k in range(n):
 
-    x = casadi.vertcat(x,z_1[k])
-    x_init.append(x_0)
+    x = casadi.vertcat(x,
+            q_0[k],q_1[k],
+            dq_0[k],dq_1[k],
+            u[k])
+    x_init+=[0,0,
+            0,0,
+            0]
 
-    x = casadi.vertcat(x,z_2[k])
-    x_init.append(dx_0)
-
-    x = casadi.vertcat(x,z_3[k])
-    x_init.append(theta_0)
-
-    x = casadi.vertcat(x,z_4[k])
-    x_init.append(dtheta_0)
-
-    x = casadi.vertcat(x,u[k])
-    x_init.append(0)
-
-# x = casadi.vertcat(x,h)
-# x_init.append(h_avg)
+x = casadi.vertcat(x,h)
+x_init.append(h_avg)
 
 # constraint equations ---------------------------------------------------------
 
@@ -77,74 +78,71 @@ g_lb = casadi.vertcat()
 # initial state
 
 g = casadi.vertcat(g,
-        z_1[0]-x_0,
-        z_2[0]-dx_0,
-        z_3[0]-theta_0,
-        z_4[0]-dtheta_0
+        q_0[0],
+        q_1[0]+math.pi/2.0,
+        dq_0[0],
+        dq_1[0]
         )
 g_lb = casadi.vertcat(g_lb,0,0,0,0)
 g_ub = casadi.vertcat(g_ub,0,0,0,0)
 
 for k in range(n):
 
-    if k < n-1:# k, k+1
+    g = casadi.vertcat(g,
+        q_0[k]
+        )
+    g_lb = casadi.vertcat(g_lb,x_min)
+    g_ub = casadi.vertcat(g_ub,x_max)
 
-        # z' = f(z)
+    if  k < n-1:# k, k+1
         g = casadi.vertcat(g,
-
-            -(z_1[k+1]-z_1[k])/h
-                + z_2[k],
-
-            -(z_2[k+1]-z_2[k])/h
-                + u[k],
-
-            -(z_3[k+1]-z_3[k])/h
-                + z_4[k],
-
-            -(z_4[k+1]-z_4[k])/h
-
-                +(
-                    m*9.81*l*casadi.sin(z_3[k])
-                    -c*z_2[k]
-                    -m*l*casadi.cos(z_3[k])*u[k]
-                )/(I+m*pow(l,2))
-
-            )#  = 0
-        g_lb = casadi.vertcat(g_lb,0,0,0,0)
-        g_ub = casadi.vertcat(g_ub,0,0,0,0)
-
-    if k < n-1:# k, k+1
+            dq_0[k]-(q_0[k+1]-q_0[k])/h,
+            dq_1[k]-(q_1[k+1]-q_1[k])/h,
+            )
+        g_lb = casadi.vertcat(g_lb,0,0)
+        g_ub = casadi.vertcat(g_ub,0,0)
         g = casadi.vertcat(g,
-            z_1[k],
-            z_2[k],
-            (z_2[k+1]-z_2[k])/h
-            )#  = 0
-        g_lb = casadi.vertcat(g_lb,-0.3,-1.3,-22)
-        g_ub = casadi.vertcat(g_ub,0.3,1.3,22)
+            dq_0[k],(dq_0[k+1]-dq_0[k])/h
+            )
+        g_lb = casadi.vertcat(g_lb,dx_min,ddx_min)
+        g_ub = casadi.vertcat(g_ub,dx_max,ddx_max)
 
-# g = casadi.vertcat(g,
-#     h
-#     )
-# g_lb = casadi.vertcat(g_lb,h_min)
-# g_ub = casadi.vertcat(g_ub,h_max)
+    if k > 0 and k < n-1:
+        g = casadi.vertcat(g,
+            -(dq_0[k+1]-dq_0[k])/h*m_0+m_1*(b_1*(dq_1[k+1]-dq_1[k])/h*casadi.sin(q_1[k])+\
+            b_1*dq_1[k]**2*casadi.cos(q_1[k])-(dq_0[k+1]-dq_0[k])/h)+u[k],
+            -I_1*(dq_1[k+1]-dq_1[k])/h-b_1**2*(dq_1[k+1]-dq_1[k])/h*m_1+b_1*(dq_0[k+1]-dq_0[k])/h*m_1*casadi.sin(q_1[k])\
+            -9.81*b_1*m_1*casadi.cos(q_1[k])
+            )
+        g_lb = casadi.vertcat(g_lb,0,0)
+        g_ub = casadi.vertcat(g_ub,0,0)
 
 g = casadi.vertcat(g,
-    z_1[-1],z_2[-1],z_3[-1],z_4[-1]
+    h
     )
-g_lb = casadi.vertcat(g_lb,0,0,0,0)
-g_ub = casadi.vertcat(g_ub,0,0,0,0)
+g_lb = casadi.vertcat(g_lb,h_min)
+g_ub = casadi.vertcat(g_ub,h_max)
+
+g = casadi.vertcat(g,
+    q_0[-1],
+    casadi.sin(q_1[-1])-1
+    )
+g_lb = casadi.vertcat(g_lb,0,0)
+g_ub = casadi.vertcat(g_ub,0,0)
+
+g = casadi.vertcat(g,
+    dq_0[-1],dq_1[-1] 
+    )
+g_lb = casadi.vertcat(g_lb,0,0)
+g_ub = casadi.vertcat(g_ub,0,0)
 
 # objective function ----------------------------------------------------------
 
-f=0
+f=h
 for k in range(n):
-    f+=100000*u[k]**2
-    f+=100000*z_1[k]**2
-    f+=z_2[k]**2
-    f+=100000*z_3[k]**2
-    f+=z_4[k]**2
-    if k<n-1:
-        f+=100*((z_4[k+1]-z_4[k])/h)**2
+    f+=u[k]**2
+    f+=q_0[k]**2
+    f+=(1-casadi.sin(q_1[k]))**2
 
 # solver -----------------------------------------------------------------------
 
@@ -162,43 +160,31 @@ x_opt = sol['x']
 d = {}
 for k in range(len(x_init)):
     d[x[k]]=float(x_opt[k])
-z_1_opt = []# x
-z_2_opt = []# dx
-z_3_opt = []# theta
-z_4_opt = []# dtheta
+q_0_opt = []
+q_1_opt = []
 u_opt   = []
 for k in range(n):
-    z_1_opt.append(d[z_1[k]])
-    z_2_opt.append(d[z_2[k]])
-    z_3_opt.append(d[z_3[k]])
-    z_4_opt.append(d[z_4[k]])
+    q_0_opt.append(d[q_0[k]])
+    q_1_opt.append(d[q_1[k]])
     u_opt.append(d[u[k]])
 
 # visualization ----------------------------------------------------------------
 
 import matplotlib.pyplot as plt
 
-fig, ax = plt.subplots(5, 1,figsize=(10,90/16.0), dpi=200)
+fig, ax = plt.subplots(3, 1,figsize=(10,90/16.0), dpi=200)
 
-ax[0].plot(z_1_opt,'.-k')
+ax[0].plot(q_0_opt,'.-k')
 ax[0].set(ylabel=r'$x$')
 ax[0].set_xticks([])
 
-ax[1].plot(z_2_opt,'.-k')
-ax[1].set(ylabel=r'$\dot{x}$')
+ax[1].plot(q_1_opt,'.-k')
+ax[1].set(ylabel=r'$\theta_1$')
 ax[1].set_xticks([])
 
-ax[2].plot(z_3_opt,'.-k')
-ax[2].set(ylabel=r'$\theta$')
-ax[2].set_xticks([])
-
-ax[3].plot(z_4_opt,'.-k')
-ax[3].set(ylabel=r'$\dot{\theta}$')
-ax[3].set_xticks([])
-
-ax[4].plot(u_opt,'.-k')
-ax[4].set(xlabel='t')
-ax[4].set(ylabel=r'$u$')
+ax[2].plot(u_opt,'.-k')
+ax[2].set(xlabel='t')
+ax[2].set(ylabel=r'$u$')
 
 plt.savefig('sim.png')
 
@@ -213,25 +199,24 @@ with writer.saving(fig, "sim.gif", 200):
     for k in range(n):
         ax = plt.axes()
         ax.set_aspect('equal', adjustable='box')
-        x,theta = (z_1_opt[k],z_3_opt[k])
-        x_1,y_1 = (x,0)
-        x_2,y_2 = (x+l*math.cos(math.pi/2.0-theta),l*math.sin(math.pi/2.0-theta))
-        plt.plot([x_1,x_2],[y_1,y_2], 'k')
-        plt.plot([-0.3,0.3],[0,0],'k')
+        x,theta = (q_0_opt[k],q_1_opt[k])
+        x_0,y_0 = (x,0)
+        x_1,y_1 = (x+a_1*math.cos(theta),a_1*math.sin(theta))
+        plt.plot([x_0,x_1],[y_0,y_1], 'k')
+        plt.plot([x_min,x_max],[0,0],'k')
+        plt.plot([x_min,x_max],[-0.01,0.01],'k')
+        plt.plot([x_min,x_max],[-0.01,0.01],'k')
 
-        plt.plot([-0.3,-0.3],[-0.01,0.01],'k')
-        plt.plot([0.3,0.3],[-0.01,0.01],'k')
-
-        r = 0.02
-        rect = Rectangle((x-r,-r),2*r,2*r,facecolor='black')
-        ax.add_patch(rect)
-        circ = plt.Circle((x_2,y_2),r, color='k', fill=True)
-        ax.add_patch(circ)
+        # r = 0.02
+        # rect = Rectangle((x-r,-r),2*r,2*r,facecolor='black')
+        # ax.add_patch(rect)
+        # circ = plt.Circle((x_2,y_2),r, color='k', fill=True)
+        # ax.add_patch(circ)
         
-        plt.xlim([-0.3-l,0.3+l])
-        plt.xticks([-0.3,0.3])
-        plt.yticks([-l,l])
-        plt.ylim([-1.3*l,1.3*l])
+        plt.xlim([x_min-a_1,x_max+a_1])
+        plt.ylim([-1.3*a_1,1.3*a_1])
+        plt.xticks([x_min,x_max])
+        plt.yticks([-a_1,a_1])
         ax.set(xlabel='x')
         ax.set(ylabel='y')
         writer.grab_frame()
