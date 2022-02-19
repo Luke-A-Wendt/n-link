@@ -1,6 +1,6 @@
 import sympy as sym
 
-n = 5
+n = 1
 
 m = []
 I = []
@@ -85,9 +85,9 @@ q_ = []
 dq_ = []
 ddq_ = []
 for j in range(n+1):
-    q_.append(sym.Symbol('q_'+str(j)))
-    dq_.append(sym.Symbol('dq_'+str(j)))
-    ddq_.append(sym.Symbol('ddq_'+str(j)))
+    q_.append(sym.Symbol('q_'+str(j)+'[k]'))
+    dq_.append(sym.Symbol('dq_'+str(j)+'[k]'))
+    ddq_.append(sym.Symbol('(dq_'+str(j)+'[k+1]-dq_'+str(j)+'[k])/h'))
 
 for j in range(n+1):
     for k in range(n+1):
