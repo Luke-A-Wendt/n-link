@@ -86,8 +86,8 @@ dq_ = []
 ddq_ = []
 for j in range(n+1):
     q_.append(sym.Symbol('q_'+str(j)+'[k]'))
-    dq_.append(sym.Symbol('dq_'+str(j)+'[k]'))
-    ddq_.append(sym.Symbol('(dq_'+str(j)+'[k+1]-dq_'+str(j)+'[k])/h'))
+    dq_.append(sym.Symbol('(q_'+str(j)+'[k+1]-q_'+str(j)+'[k])/h'))
+    ddq_.append(sym.Symbol('(2*q_'+str(j)+'[k]-q_'+str(j)+'[k-1]-q_'+str(j)+'[k+1])/pow(h,2)'))
 
 for j in range(n+1):
     for k in range(n+1):

@@ -1,48 +1,32 @@
 import math
 import casadi
 
-n = 50# samples
+n = 100# samples
 
 # model parameters -------------------------------------------------------------
 
 m_0 = 1
 m_1 = 1
 a_1 = 1
-b_1 = 1
-I_1 = 1
+b_1 = a_1
+I_1 = m_1*a_1**2
+x_max = 1
 
 # time step constraints --------------------------------------------------------
 
 h_min = 0.001
 h_max = 0.1
 
-# bounds -----------------------------------------------------------------------
-
-u_max = casadi.inf
-du_max = casadi.inf
-x_max = 1
-dx_max = 1
-ddx_max = 1
-
 # variables --------------------------------------------------------------------
 
 q_0     = []
 q_1     = []
-
-dq_0     = []
-dq_1     = []
-
 u       = []
 
 for k in range(n):# system variables
 
     q_0.append(casadi.MX.sym('q_0_'+str(k)))
     q_1.append(casadi.MX.sym('q_1_'+str(k)))
-
-    dq_0.append(casadi.MX.sym('dq_0_'+str(k)))
-    dq_1.append(casadi.MX.sym('dq_1_'+str(k)))
-
-    # input
     u.append(casadi.MX.sym('u_'+str(k)))
 
 h = casadi.MX.sym('h')
@@ -55,12 +39,8 @@ x_init = []
 for k in range(n):
 
     x = casadi.vertcat(x,
-            q_0[k],q_1[k],
-            dq_0[k],dq_1[k],
-            u[k])
-    x_init+=[0,0,
-            0,0,
-            0]
+            q_0[k],q_1[k],u[k])
+    x_init+=[0,0,0]
 
 x = casadi.vertcat(x,h)
 x_init.append(h_min)
@@ -71,37 +51,28 @@ g = casadi.vertcat()
 g_ub = casadi.vertcat()
 g_lb = casadi.vertcat()
 
-# initial state
+# terminal states
 
 g = casadi.vertcat(g,
-        q_0[0],
-        q_1[0]+math.pi/2.0,
-        dq_0[0],
-        dq_1[0]
-        )
-g_lb = casadi.vertcat(g_lb,0,0,0,0)
-g_ub = casadi.vertcat(g_ub,0,0,0,0)
+    q_0[0],
+    q_0[-1],
+    q_1[0]+math.pi/2.0,
+    q_1[-1]-math.pi/2.0,
+    (q_0[1]-q_0[0])/h,
+    (q_0[-1]-q_0[-2])/h,
+    (q_1[1]-q_1[0])/h,
+    (q_1[-1]-q_1[-2])/h
+    )
+g_lb = casadi.vertcat(g_lb,0,0,0,0,0,0,0,0)
+g_ub = casadi.vertcat(g_ub,0,0,0,0,0,0,0,0)
 
-g = casadi.vertcat(g,
-        u[0],
-        (u[1]-u[0])/h
-        )
-g_lb = casadi.vertcat(g_lb,0,0)
-g_ub = casadi.vertcat(g_ub,0,0)
+g = casadi.vertcat(g,h)
+g_lb = casadi.vertcat(g_lb,h_min)
+g_ub = casadi.vertcat(g_ub,h_max)
+
+# constraints at each k
 
 for k in range(n):
-    g = casadi.vertcat(g,
-        u[k]
-        )
-    g_lb = casadi.vertcat(g_lb,-u_max)
-    g_ub = casadi.vertcat(g_ub,u_max)
-
-    if k < n-1:
-        g = casadi.vertcat(g,
-            (u[k+1]-u[k])/h
-            )
-        g_lb = casadi.vertcat(g_lb,-du_max)
-        g_ub = casadi.vertcat(g_ub,du_max)
 
     g = casadi.vertcat(g,
         q_0[k]
@@ -109,69 +80,29 @@ for k in range(n):
     g_lb = casadi.vertcat(g_lb,-x_max)
     g_ub = casadi.vertcat(g_ub,x_max)
 
-    g = casadi.vertcat(g,
-        dq_0[k]
-        )
-    g_lb = casadi.vertcat(g_lb,-dx_max)
-    g_ub = casadi.vertcat(g_ub,dx_max)
-
-    if  k < n-1:# k, k+1
-        g = casadi.vertcat(g,
-            dq_0[k]-(q_0[k+1]-q_0[k])/h,
-            dq_1[k]-(q_1[k+1]-q_1[k])/h,
-            )
-        g_lb = casadi.vertcat(g_lb,0,0)
-        g_ub = casadi.vertcat(g_ub,0,0)
-
-    # if  k < n-1:# k, k+1
-    #     g = casadi.vertcat(g,
-    #         (dq_0[k+1]-dq_0[k])/h, (dq_1[k+1]-dq_1[k])/h
-    #         )
-    #     g_lb = casadi.vertcat(g_lb,-ddx_max,-ddt_max)
-    #     g_ub = casadi.vertcat(g_ub,ddx_max,ddt_max)
-
     if k > 0 and k < n-1:
         g = casadi.vertcat(g,
-            -(dq_0[k+1]-dq_0[k])/h*m_0 + m_1*(-(dq_0[k+1]-dq_0[k])/h + (dq_1[k+1]-dq_1[k])/h*b_1*casadi.sin(q_1[k]) + b_1*dq_1[k]**2*casadi.cos(q_1[k])) + u[k],
-            (dq_0[k+1]-dq_0[k])/h*b_1*m_1*casadi.sin(q_1[k]) - (dq_1[k+1]-dq_1[k])/h*I_1 - (dq_1[k+1]-dq_1[k])/h*b_1**2*m_1 - 9.81*b_1*m_1*casadi.cos(q_1[k])
+        -(2*q_0[k]-q_0[k-1]-q_0[k+1])/pow(h,2)*m_0 + m_1*(-(2*q_0[k]-q_0[k-1]-q_0[k+1])/pow(h,2) + (2*q_1[k]-q_1[k-1]-q_1[k+1])/pow(h,2)*b_1*casadi.sin(q_1[k]) + (q_1[k+1]-q_1[k])/h**2*b_1*casadi.cos(q_1[k])) + u[k],
+        (2*q_0[k]-q_0[k-1]-q_0[k+1])/pow(h,2)*b_1*m_1*casadi.sin(q_1[k]) - (2*q_1[k]-q_1[k-1]-q_1[k+1])/pow(h,2)*I_1 - (2*q_1[k]-q_1[k-1]-q_1[k+1])/pow(h,2)*b_1**2*m_1 - 9.81*b_1*m_1*casadi.cos(q_1[k])
             )
         g_lb = casadi.vertcat(g_lb,0,0)
         g_ub = casadi.vertcat(g_ub,0,0)
-
-g = casadi.vertcat(g,
-    h
-    )
-g_lb = casadi.vertcat(g_lb,h_min)
-g_ub = casadi.vertcat(g_ub,h_max)
-
-g = casadi.vertcat(g,
-    q_0[-1],
-    q_1[-1]-math.pi/2.0
-    )
-g_lb = casadi.vertcat(g_lb,0,0)
-g_ub = casadi.vertcat(g_ub,0,0)
-
-g = casadi.vertcat(g,
-    dq_0[-1],dq_1[-1] 
-    )
-g_lb = casadi.vertcat(g_lb,0,0)
-g_ub = casadi.vertcat(g_ub,0,0)
 
 # objective function ----------------------------------------------------------
 
 f=h
 for k in range(n):
+    f+=pow(q_0[k],2)
     f+=(q_1[k]-math.pi/2.0)**2
     f+=u[k]**2
-    f+=dq_0[k]**2
-    f+=dq_1[k]**2
-    if k<n-1:
-        f+=1000*pow((dq_0[k+1]-dq_0[k])/h,2)
-        f+=1000*pow((dq_1[k+1]-dq_1[k])/h,2)
-        
-        # f+=100*pow((u[k+1]-u[k])/h,2)
+    if k < n-1:
+        f+= pow((q_0[k+1]-q_0[k])/h,2)
+        f+= pow((q_1[k+1]-q_1[k])/h,2)
+        f+= pow((u[k+1]-u[k])/h,2)
         if k > 0:
-            f+=100*pow((2*u[k]-u[k-1]-u[k+1])/pow(h,2),2)
+            f+= pow((2*q_0[k]-q_0[k-1]-q_0[k+1])/pow(h,2),2)
+            f+= pow((2*q_1[k]-q_1[k-1]-q_1[k+1])/pow(h,2),2)
+            f+= pow((2*u[k]-u[k-1]-u[k+1])/pow(h,2),2)
 
 # solver -----------------------------------------------------------------------
 
