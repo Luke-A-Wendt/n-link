@@ -31,7 +31,8 @@
 
 ## TODO: inf
 
-![note](inf/note.png)
+![note1](inf/note1.png)
+![note2](inf/note2.png)
 
 # references
 
