@@ -1,6 +1,6 @@
 import sympy as sym
 
-n = 1
+n = 2
 
 m = []
 I = []
@@ -39,14 +39,16 @@ zero = 0*q[0](t)
 # position
 p_x = [q[0](t)]
 p_y = [zero]
+angle = 0
 for j in range(1,n+1):
     s_x = q[0](t)
     s_y = zero
     for i in range(1,j):
-        s_x += a[i]*sym.cos(q[i](t))
-        s_y += a[i]*sym.sin(q[i](t))
-    s_x += b[j]*sym.cos(q[j](t))
-    s_y += b[j]*sym.sin(q[j](t))
+        s_x += a[i]*sym.cos(angle)
+        s_y += a[i]*sym.sin(angle)
+    angle+=q[j](t)
+    s_x += b[j]*sym.cos(angle)
+    s_y += b[j]*sym.sin(angle)
     p_x.append(s_x)
     p_y.append(s_y)
 

@@ -1,16 +1,21 @@
 ________________________________________________________________________________
 
-n = 1
+n = 2
 
 p_x_0 = q_0
 
 p_x_1 = b_1*cos(q_1) + q_0
 
+p_x_2 = a_1*cos(q_1) + b_2*cos(q_1 + q_2) + q_0
+
 p_y_0 = 0
 
 p_y_1 = b_1*sin(q_1)
 
-r_0 = b_1*ddq_1*m_1*sin(q_1) + b_1*dq_1**2*m_1*cos(q_1) - ddq_0*m_0 - ddq_0*m_1 + u
+p_y_2 = a_1*sin(q_1) + b_2*sin(q_1 + q_2)
 
-r_1 = -I_1*ddq_1 - b_1**2*ddq_1*m_1 + b_1*ddq_0*m_1*sin(q_1) - 9.81*b_1*m_1*cos(q_1)
+r_0 = a_1*ddq_1*m_2*sin(q_1) + a_1*dq_1**2*m_2*cos(q_1) + b_1*ddq_1*m_1*sin(q_1) + b_1*dq_1**2*m_1*cos(q_1) + b_2*ddq_1*m_2*sin(q_1 + q_2) + b_2*ddq_2*m_2*sin(q_1 + q_2) + b_2*dq_1*m_2*(dq_1 + dq_2)*cos(q_1 + q_2) + b_2*dq_2*m_2*(dq_1 + dq_2)*cos(q_1 + q_2) - ddq_0*m_0 - ddq_0*m_1 - ddq_0*m_2 + u
 
+r_1 = -I_1*ddq_1 - I_2*ddq_1 - I_2*ddq_2 - a_1**2*ddq_1*m_2 - 2.0*a_1*b_2*ddq_1*m_2*cos(q_2) - a_1*b_2*ddq_2*m_2*cos(q_2) + 2.0*a_1*b_2*dq_1*dq_2*m_2*sin(q_2) + a_1*b_2*dq_2**2*m_2*sin(q_2) + a_1*ddq_0*m_2*sin(q_1) - 9.81*a_1*m_2*cos(q_1) - b_1**2*ddq_1*m_1 + b_1*ddq_0*m_1*sin(q_1) - 9.81*b_1*m_1*cos(q_1) - b_2**2*ddq_1*m_2 - b_2**2*ddq_2*m_2 + b_2*ddq_0*m_2*sin(q_1 + q_2) - 9.81*b_2*m_2*cos(q_1 + q_2)
+
+r_2 = -I_2*ddq_1 - I_2*ddq_2 - a_1*b_2*ddq_1*m_2*cos(q_2) - a_1*b_2*dq_1**2*m_2*sin(q_2) - b_2**2*ddq_1*m_2 - b_2**2*ddq_2*m_2 + b_2*ddq_0*m_2*sin(q_1 + q_2) - 9.81*b_2*m_2*cos(q_1 + q_2)
