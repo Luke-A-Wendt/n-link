@@ -1,12 +1,3 @@
-# references
-
-- single pendulum
-    - [paper](single_pendulum.pdf)
-    - [video](https://youtu.be/kO8XzqTLU9Q)
-- triple pendulum
-    - [paper](triple_pendulum.pdf)
-    - [video](https://youtu.be/cyN-CRNrb3E)
-
 # n-link model derivation
 
 ![n-link](note.jpg)
@@ -41,3 +32,12 @@
 ## inf
 
 [note](inf/readme.md)
+
+# references
+
+- single pendulum
+    - [paper](single_pendulum.pdf)
+    - [video](https://youtu.be/kO8XzqTLU9Q)
+- triple pendulum
+    - [paper](triple_pendulum.pdf)
+    - [video](https://youtu.be/cyN-CRNrb3E)
