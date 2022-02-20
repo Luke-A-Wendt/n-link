@@ -231,9 +231,9 @@ ax[3].plot(t_opt,q_2_opt,'.-k')
 ax[3].set(ylabel=r'$\theta_3$')
 ax[3].set_xticks([])
 
-ax[3].plot(t_opt,u_opt,'.-k')
-ax[3].set(xlabel='t')
-ax[3].set(ylabel=r'$u$')
+ax[4].plot(t_opt,u_opt,'.-k')
+ax[4].set(xlabel='t')
+ax[4].set(ylabel=r'$u$')
 
 plt.savefig('sim.png')
 
