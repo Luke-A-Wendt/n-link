@@ -50,8 +50,18 @@ x_init.append(h_min)
 for k in range(n):
 
     x = casadi.vertcat(x,
-            q_0[k],q_1[k],q_2[k],u[k])
-    x_init+=[rand(),rand(),rand(),rand()]
+            q_0[k],u[k],q_2[k]
+        )
+    x_init+=[0,0,0]
+
+    x = casadi.vertcat(x,
+            q_1[k]
+        )
+    if k < n/2:
+        x_init+=[-math.pi/2.0]
+    else:
+        x_init+=[math.pi/2.0]
+
 
 # constraint equations ---------------------------------------------------------
 
@@ -60,14 +70,6 @@ g_ub = casadi.vertcat()
 g_lb = casadi.vertcat()
 
 # terminal states
-
-# g = casadi.vertcat(g,
-#     u[0],
-#     (u[1]-u[0])/h,
-#     (u[2]-2*u[1]+u[0])/pow(h,2)
-#     )
-# g_lb = casadi.vertcat(g_lb,0,0,0)
-# g_ub = casadi.vertcat(g_ub,0,0,0)
 
 g = casadi.vertcat(g,
     q_0[0],
@@ -140,19 +142,17 @@ for k in range(n):
 f=h
 for k in range(n):
     f+=pow(q_0[k],2)
-    f+=100*pow(a_1*casadi.cos(q_1[k])+a_2*casadi.cos(q_1[k]+q_2[k]),2)
-    f+=100*pow(a_1*casadi.sin(q_1[k])+a_2*casadi.sin(q_1[k]+q_2[k])-a_1-a_2,2)
+    f+=1000*pow(a_1*casadi.cos(q_1[k])+a_2*casadi.cos(q_1[k]+q_2[k]),2)
+    f+=1000*pow(a_1*casadi.sin(q_1[k])+a_2*casadi.sin(q_1[k]+q_2[k])-a_1-a_2,2)
     f+=u[k]**2
     if k < n-1:
-        f+= pow((q_0[k+1]-q_0[k])/h,2)
+        f+= 100*pow((q_0[k+1]-q_0[k])/h,2)
         f+= pow((q_1[k+1]-q_1[k])/h,2)
         f+= pow((q_2[k+1]-q_2[k])/h,2)
-        # f+= pow((u[k+1]-u[k])/h,2)
         if k > 0:
-            f+= pow((q_0[k+1]-2*q_0[k]+q_0[k-1])/pow(h,2),2)
+            f+= 100*pow((q_0[k+1]-2*q_0[k]+q_0[k-1])/pow(h,2),2)
             f+= pow((q_1[k+1]-2*q_1[k]+q_1[k-1])/pow(h,2),2)
             f+= pow((q_2[k+1]-2*q_2[k]+q_2[k-1])/pow(h,2),2)
-            # f+= pow((u[k+1]-2*u[k]+u[k-1])/pow(h,2),2)
 
 # solver -----------------------------------------------------------------------
 
