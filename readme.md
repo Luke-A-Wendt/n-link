@@ -13,15 +13,6 @@
 
 # simulation
 
-n-link pendulum on a cart:
-- Starting in the downward position, energy is pumped into the pendulum
-until it becomes upright.
-- The horizontal position and velocities are returned to zero  
-- The simulation bounds are
-    - |x| ≤ 0.3
-    - |ẋ| ≤ 1.3
-    - |ẍ| ≤ 22.0
-
 ## n = 1
 
 ![fig](1/sim.png)
@@ -41,3 +32,12 @@ until it becomes upright.
 
 ![fig](4/sim.png)
 ![fig](4/sim.gif)
+
+## n = 5
+
+![fig](5/sim.png)
+![fig](5/sim.gif)
+
+## inf
+
+[note](inf/readme.md)
