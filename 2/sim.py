@@ -146,11 +146,11 @@ for k in range(n):
     f+=1000*pow(a_1*casadi.sin(q_1[k])+a_2*casadi.sin(q_1[k]+q_2[k])-a_1-a_2,2)
     f+=u[k]**2
     if k < n-1:
-        f+= 100*pow((q_0[k+1]-q_0[k])/h,2)
+        f+= 1000*pow((q_0[k+1]-q_0[k])/h,2)
         f+= pow((q_1[k+1]-q_1[k])/h,2)
         f+= pow((q_2[k+1]-q_2[k])/h,2)
         if k > 0:
-            f+= 100*pow((q_0[k+1]-2*q_0[k]+q_0[k-1])/pow(h,2),2)
+            f+= 1000*pow((q_0[k+1]-2*q_0[k]+q_0[k-1])/pow(h,2),2)
             f+= pow((q_1[k+1]-2*q_1[k]+q_1[k-1])/pow(h,2),2)
             f+= pow((q_2[k+1]-2*q_2[k]+q_2[k-1])/pow(h,2),2)
 
