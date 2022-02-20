@@ -29,7 +29,7 @@
 ![fig](5/sim.png)
 ![fig](5/sim.gif)
 
-## inf
+## TODO: inf
 
 ![note](inf/note.png)
 
