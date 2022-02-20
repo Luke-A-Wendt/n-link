@@ -214,7 +214,7 @@ from matplotlib.patches import Rectangle
 import matplotlib.animation as manimation
 FFMpegWriter = manimation.writers['ffmpeg']
 writer = FFMpegWriter(fps=10)
-fig = plt.figure(figsize=(10,90/16.0), dpi=1000)
+fig = plt.figure(figsize=(10,10), dpi=1000)
 with writer.saving(fig, "sim.gif", 200):
     for k in range(n):
         ax = plt.axes()
@@ -243,7 +243,7 @@ with writer.saving(fig, "sim.gif", 200):
         plt.ylim([-1.3*(a_1+a_2),1.3*(a_1+a_2)])
         plt.xticks([])
         plt.yticks([])
-        ax.set(xlabel='x')
-        ax.set(ylabel='y')
+        ax.set(xlabel='')
+        ax.set(ylabel='')
         writer.grab_frame()
         plt.clf()
