@@ -44,8 +44,17 @@ x_init.append(h_min)
 for k in range(n):
 
     x = casadi.vertcat(x,
-            q_0[k],q_1[k],u[k])
-    x_init+=[rand(),rand(),rand()]
+            q_0[k],u[k]
+        )
+    x_init+=[0,0]
+
+    x = casadi.vertcat(x,
+            q_1[k]
+        )
+    if k < n/2:
+        x_init+=[-math.pi/2.0]
+    else:
+        x_init+=[math.pi/2.0]
 
 # constraint equations ---------------------------------------------------------
 
@@ -108,17 +117,17 @@ for k in range(n):
 
 f=h
 for k in range(n):
-    f+=pow(q_0[k],2)
-    f+=(q_1[k]-math.pi/2.0)**2
+    f+=1000*pow(q_0[k],2)
+    f+=1000*(q_1[k]-math.pi/2.0)**2
     f+=u[k]**2
     if k < n-1:
         f+= 10*pow((q_0[k+1]-q_0[k])/h,2)
         f+= 10*pow((q_1[k+1]-q_1[k])/h,2)
         f+= 10*pow((u[k+1]-u[k])/h,2)
         if k > 0:
-            f+= 1000*pow((q_0[k+1]-2*q_0[k]+q_0[k-1])/pow(h,2),2)
-            f+= 1000*pow((q_1[k+1]-2*q_1[k]+q_1[k-1])/pow(h,2),2)
-            f+= 1000*pow((u[k+1]-2*u[k]+u[k-1])/pow(h,2),2)
+            f+= 100*pow((q_0[k+1]-2*q_0[k]+q_0[k-1])/pow(h,2),2)
+            f+= 100*pow((q_1[k+1]-2*q_1[k]+q_1[k-1])/pow(h,2),2)
+            f+= 100*pow((u[k+1]-2*u[k]+u[k-1])/pow(h,2),2)
 
 # solver -----------------------------------------------------------------------
 
@@ -174,7 +183,7 @@ from matplotlib.patches import Rectangle
 import matplotlib.animation as manimation
 FFMpegWriter = manimation.writers['ffmpeg']
 writer = FFMpegWriter(fps=10)
-fig = plt.figure(figsize=(10,90/16.0), dpi=1000)
+fig = plt.figure(figsize=(10,10), dpi=1000)
 with writer.saving(fig, "sim.gif", 200):
     for k in range(n):
         ax = plt.axes()
@@ -195,9 +204,9 @@ with writer.saving(fig, "sim.gif", 200):
         
         plt.xlim([-x_max-a_1,x_max+a_1])
         plt.ylim([-1.3*a_1,1.3*a_1])
-        plt.xticks([-x_max,x_max])
-        plt.yticks([-a_1,a_1])
-        ax.set(xlabel='x')
-        ax.set(ylabel='y')
+        plt.xticks([])
+        plt.yticks([])
+        # ax.set(xlabel='x')
+        # ax.set(ylabel='y')
         writer.grab_frame()
         plt.clf()
