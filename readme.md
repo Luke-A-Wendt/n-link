@@ -31,7 +31,7 @@
 
 ## inf
 
-[note](inf/readme.md)
+![note](inf/note.png)
 
 # references
 
