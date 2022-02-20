@@ -1,6 +1,6 @@
 import sympy as sym
 
-n = 2
+n = 4
 
 m = []
 I = []
@@ -24,7 +24,7 @@ def qstr(eqn,n):
     dq_ = []
     ddq_ = []
     for j in range(n+1):
-        q_.append(sym.Symbol('q_'+str(j)))
+        q_.append(sym.Symbol('q_'+str(j)+'[k]'))
         dq_.append(sym.Symbol('dq_'+str(j)))
         ddq_.append(sym.Symbol('ddq_'+str(j)))
     for k in range(n+1):
@@ -52,19 +52,23 @@ for j in range(1,n+1):
     p_x.append(s_x)
     p_y.append(s_y)
 
+print('computed p')
+
 # kinentic
 T = 0
 for k in range(n+1):
     T_trans_k = (1/2) * m[k] * ( pow(p_x[k].diff(t),2) + pow(p_y[k].diff(t),2) )
-    T_trans_k = sym.simplify(T_trans_k)
+    # T_trans_k = sym.simplify(T_trans_k)
     T += T_trans_k
 for k in range(n+1):
     S = 0
     for j in range(1,k+1):
         S += q[j](t).diff(t) # theta_i'
     T_rot_k = (1/2) * I[k] * pow(S,2)
-    T_rot_k = sym.simplify(T_rot_k)
+    # T_rot_k = sym.simplify(T_rot_k)
     T += T_rot_k
+
+print('computed T')
 
 # potential
 V = 0
@@ -72,21 +76,24 @@ for k in range(n+1):
     V_k = 9.81 * m[k] * p_y[k]
     V += V_k
 
-L = sym.expand(sym.simplify(T-V))
+print('computed V')
+
+L = T-V
+
+print('computed L')
 
 # compute EL
 def EL(L,q):# e.g., q_k = x(t)
     r = []
     for k in range(len(q)):
-        r.append(\
-            sym.simplify(\
-                L.diff(q[k](t))\
-                    -(\
-                        L.diff(q[k](t).diff(t))\
-                            ).diff(t)))
+        r_ = L.diff(q[k](t))\
+            -(L.diff(q[k](t).diff(t))).diff(t)
+        # r_ = sym.simplify(r_)
+        r.append(r_)
+        print('computed r_'+str(k))
     return r
 r = EL(L,q)
-r[0] += sym.Symbol('u')
+r[0] += sym.Symbol('u[k]')
 
 # print
 f = open('model.txt','a')
