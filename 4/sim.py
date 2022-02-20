@@ -254,7 +254,7 @@ ax[3].set(ylabel=r'$\theta_3$')
 ax[3].set_xticks([])
 
 ax[4].plot(t_opt,q_4_opt,'.-k')
-ax[4].set(ylabel=r'$\theta_3$')
+ax[4].set(ylabel=r'$\theta_4$')
 ax[4].set_xticks([])
 
 ax[5].plot(t_opt,u_opt,'.-k')
