@@ -1,6 +1,6 @@
 import sympy as sym
 
-n = 5
+n = 6
 
 m = []
 I = []

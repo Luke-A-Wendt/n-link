@@ -1,6 +1,8 @@
 # n-link model derivation
 
-![n-link](note.jpg)
+![n-link](/.readme/notes/16455457269533866.png)
+![inf-link](/.readme/notes/16455477895441790.png)
+
 
 # simulation
 
@@ -28,6 +30,11 @@
 
 ![fig](5/sim.png)
 ![fig](5/sim.gif)
+
+## n = 6
+
+![fig](6/sim.png)
+![fig](6/sim.gif)
 
 ## TODO: inf
 
