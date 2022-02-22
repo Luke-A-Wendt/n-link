@@ -1,9 +1,3 @@
-# n-link model derivation
-
-![n-link](/.readme/notes/16455457269533866.png)
-![inf-link](/.readme/notes/16455477895441790.png)
-
-
 # simulation
 
 ## n = 1
@@ -40,6 +34,12 @@
 
 ![note1](inf/note1.png)
 ![note2](inf/note2.png)
+
+# n-link model derivation
+
+![n-link](/.readme/notes/16455457269533866.png)
+![lagrange](/.readme/notes/16455488256137190.png)
+![inf-link](/.readme/notes/16455477895441790.png)
 
 # references
 
