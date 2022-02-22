@@ -199,36 +199,36 @@ for k in range(n):
 f=h
 for k in range(n):
     f+=pow(q_0[k],2)
-    f+=1E3*pow(a_1*casadi.cos(q_1[k])\
-        +a_2*casadi.cos(q_2[k])\
-        +a_3*casadi.cos(q_3[k])\
-        +a_4*casadi.cos(q_4[k])\
-        +a_5*casadi.cos(q_5[k])\
-        +a_6*casadi.cos(q_6[k]),2)
-    f+=1E3*pow(a_1*casadi.sin(q_1[k])\
-        +a_2*casadi.sin(q_2[k])\
-        +a_3*casadi.sin(q_3[k])\
-        +a_4*casadi.sin(q_4[k])\
-        +a_5*casadi.sin(q_5[k])\
-        +a_6*casadi.sin(q_6[k])\
-        -a_1-a_2-a_3-a_4-a_5-a_6,2)
+    # f+=1E3*pow(a_1*casadi.cos(q_1[k])\
+    #     +a_2*casadi.cos(q_2[k])\
+    #     +a_3*casadi.cos(q_3[k])\
+    #     +a_4*casadi.cos(q_4[k])\
+    #     +a_5*casadi.cos(q_5[k])\
+    #     +a_6*casadi.cos(q_6[k]),2)
+    # f+=1E3*pow(a_1*casadi.sin(q_1[k])\
+    #     +a_2*casadi.sin(q_2[k])\
+    #     +a_3*casadi.sin(q_3[k])\
+    #     +a_4*casadi.sin(q_4[k])\
+    #     +a_5*casadi.sin(q_5[k])\
+    #     +a_6*casadi.sin(q_6[k])\
+    #     -a_1-a_2-a_3-a_4-a_5-a_6,2)
     f+=u[k]**2
     if k < n-1:
         f+= 1E15*pow((q_0[k+1]-q_0[k])/h,2)
-        f+= pow((q_1[k+1]-q_1[k])/h,2)
-        f+= pow((q_2[k+1]-q_2[k])/h,2)
-        f+= pow((q_3[k+1]-q_3[k])/h,2)
-        f+= pow((q_4[k+1]-q_4[k])/h,2)
-        f+= pow((q_5[k+1]-q_5[k])/h,2)
-        f+= pow((q_6[k+1]-q_6[k])/h,2)
+        # f+= pow((q_1[k+1]-q_1[k])/h,2)
+        # f+= pow((q_2[k+1]-q_2[k])/h,2)
+        # f+= pow((q_3[k+1]-q_3[k])/h,2)
+        # f+= pow((q_4[k+1]-q_4[k])/h,2)
+        # f+= pow((q_5[k+1]-q_5[k])/h,2)
+        # f+= pow((q_6[k+1]-q_6[k])/h,2)
         if k > 0:
             f+= 1E15*pow((q_0[k+1]-2*q_0[k]+q_0[k-1])/pow(h,2),2)
-            f+= pow((q_1[k+1]-2*q_1[k]+q_1[k-1])/pow(h,2),2)
-            f+= pow((q_2[k+1]-2*q_2[k]+q_2[k-1])/pow(h,2),2)
-            f+= pow((q_3[k+1]-2*q_3[k]+q_3[k-1])/pow(h,2),2)
-            f+= pow((q_4[k+1]-2*q_4[k]+q_4[k-1])/pow(h,2),2)
-            f+= pow((q_5[k+1]-2*q_5[k]+q_5[k-1])/pow(h,2),2)
-            f+= pow((q_6[k+1]-2*q_6[k]+q_6[k-1])/pow(h,2),2)
+            # f+= pow((q_1[k+1]-2*q_1[k]+q_1[k-1])/pow(h,2),2)
+            # f+= pow((q_2[k+1]-2*q_2[k]+q_2[k-1])/pow(h,2),2)
+            # f+= pow((q_3[k+1]-2*q_3[k]+q_3[k-1])/pow(h,2),2)
+            # f+= pow((q_4[k+1]-2*q_4[k]+q_4[k-1])/pow(h,2),2)
+            # f+= pow((q_5[k+1]-2*q_5[k]+q_5[k-1])/pow(h,2),2)
+            # f+= pow((q_6[k+1]-2*q_6[k]+q_6[k-1])/pow(h,2),2)
 
 # solver -----------------------------------------------------------------------
 

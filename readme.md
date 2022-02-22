@@ -25,10 +25,10 @@
 ![fig](5/sim.png)
 ![fig](5/sim.gif)
 
-## n = 6
+<!-- ## n = 6
 
 ![fig](6/sim.png)
-![fig](6/sim.gif)
+![fig](6/sim.gif) -->
 
 # n-link model derivation
 
