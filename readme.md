@@ -30,11 +30,6 @@
 ![fig](6/sim.png)
 ![fig](6/sim.gif)
 
-## TODO: inf
-
-![note1](inf/note1.png)
-![note2](inf/note2.png)
-
 # n-link model derivation
 
 ![n-link](/.readme/notes/16455457269533866.png)
