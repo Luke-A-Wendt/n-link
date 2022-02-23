@@ -5,6 +5,10 @@ from casadi import sin
 
 n = 100# samples
 
+'''
+using model_1
+'''
+
 # model parameters -------------------------------------------------------------
 
 m_0 = 1
