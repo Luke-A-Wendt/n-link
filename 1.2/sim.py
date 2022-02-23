@@ -1,0 +1,256 @@
+'''
+using model_2
+'''
+
+import math
+import casadi
+
+n = 100# samples
+numer_of_links = 1
+
+# model parameters -------------------------------------------------------------
+
+m = [1]*(numer_of_links+1)
+a = [1]*(numer_of_links+1) 
+I = [1]*(numer_of_links+1)
+
+a[0] = 0
+I[0] = 0
+
+x_max = 1
+
+# time step constraints --------------------------------------------------------
+
+h_min = 0.01
+h_max = 1.0
+
+# variables --------------------------------------------------------------------
+
+q       = []*(3*numer_of_links+1)
+print(q)
+
+u       = []
+alpha   = []
+beta    = []
+for k in range(n):
+    u.append(casadi.MX.sym('u_'+str(k)+''))
+    alpha.append(casadi.MX.sym('alpha_'+str(k)+''))
+    beta.append(casadi.MX.sym('beta_'+str(k)+''))
+for j in range(3*numer_of_links+1):
+    l = []
+    for k in range(n):
+        l.append(casadi.MX.sym('q_'+str(j)+'_'+str(k)+''))
+    q.append(l)
+
+h = casadi.MX.sym('h')
+
+# variable vector --------------------------------------------------------------
+
+x = casadi.vertcat()
+x_init = []
+
+x = casadi.vertcat(x,h)
+x_init.append(h_min)
+
+for k in range(n):
+    x = casadi.vertcat(x,
+            u[k]
+        )
+    x_init+=[0]
+    x = casadi.vertcat(x,
+            alpha[k]
+        )
+    x_init+=[0]
+    x = casadi.vertcat(x,
+            beta[k]
+        )
+    x_init+=[0]
+    for j in range(3*numer_of_links+1):
+        x = casadi.vertcat(x,
+                q[j][k]
+            )
+        x_init+=[0]
+
+# constraint equations ---------------------------------------------------------
+
+g = casadi.vertcat()
+g_ub = casadi.vertcat()
+g_lb = casadi.vertcat()
+
+# initial state
+
+g = casadi.vertcat(g,
+    q[0][0]
+    )
+g_lb = casadi.vertcat(g_lb,0)
+g_ub = casadi.vertcat(g_ub,0)
+
+g = casadi.vertcat(g,
+    q[3][0]+math.pi/2.0# <--------------------- TODO: only the angles
+    )
+g_lb = casadi.vertcat(g_lb,0)
+g_ub = casadi.vertcat(g_ub,0)
+
+for j in range(3*numer_of_links+1):
+    g = casadi.vertcat(g,
+        (q[j][1]-q[j][0])/h
+        )
+    g_lb = casadi.vertcat(g_lb,0)
+    g_ub = casadi.vertcat(g_ub,0)
+
+# terminal state
+
+g = casadi.vertcat(g,
+    q[0][-1]
+    )
+g_lb = casadi.vertcat(g_lb,0)
+g_ub = casadi.vertcat(g_ub,0)
+
+g = casadi.vertcat(g,
+    q[3][-1]-math.pi/2.0# <--------------------- TODO: only the angles
+    )
+g_lb = casadi.vertcat(g_lb,0)
+g_ub = casadi.vertcat(g_ub,0)
+
+for j in range(3*numer_of_links+1):
+    g = casadi.vertcat(g,
+        (q[j][-1]-q[j][-2])/h
+        )
+    g_lb = casadi.vertcat(g_lb,0)
+    g_ub = casadi.vertcat(g_ub,0)
+
+g = casadi.vertcat(g,h)
+g_lb = casadi.vertcat(g_lb,h_min)
+g_ub = casadi.vertcat(g_ub,h_max)
+
+# constraints at each k
+
+for k in range(n):
+
+    g = casadi.vertcat(g,q[0][k])
+    g_lb = casadi.vertcat(g_lb,-x_max)
+    g_ub = casadi.vertcat(g_ub,x_max)
+
+    if k > 0 and k < n-1:
+
+        dq = []
+        ddq = []
+        for j in range(3*numer_of_links+1):
+            dq.append((q[j][k+1]-q[j][k])/h)
+            ddq.append((q[j][k+1]-2*q[j][k]+q[j][k-1])/pow(h,2))
+
+        print(ddq[0])
+        print(m[0])
+        print(u[k])
+        print(alpha[k])
+        eqs = [
+            a[1]*casadi.cos(q[3][k]) + q[0][k] - q[1][k],
+            a[1]*casadi.sin(q[3][k]) - q[2][k],
+            -ddq[0]*m[0] + u[k] + alpha[k],
+            -ddq[1]*m[1] - alpha[k],
+            -ddq[2]*m[1] - 9.81*m[1] - beta[k],
+            -I[1]*ddq[3] - a[1]*alpha[k]*casadi.sin(q[3][k]) + a[1]*beta[k]*casadi.cos(q[3][k]),
+        ]
+        for eq in eqs:
+            g = casadi.vertcat(g,eq)
+            g_lb = casadi.vertcat(g_lb,0)
+            g_ub = casadi.vertcat(g_ub,0)
+
+# objective function ----------------------------------------------------------
+
+f=h
+for k in range(n):
+    f+=1000*pow(q[0][k],2)
+    f+=1000*(q[3][k]-math.pi/2.0)**2# <--------------------- TODO: only the angles
+    f+=u[k]**2
+    if k < n-1:
+        f += pow((u[k+1]-u[k])/h,2)
+        for j in range(3*numer_of_links+1):
+            f+= pow( (q[j][k+1]-q[j][k])/h, 2)
+        if k > 0:
+            f += pow((u[k+1]-2*u[k]+u[k-1])/pow(h,2),2)
+            for j in range(3*numer_of_links+1):
+                f+= pow((q[j][k+1]-2*q[j][k]+q[j][k-1])/pow(h,2),2)
+
+# solver -----------------------------------------------------------------------
+
+nlp = {}
+nlp['x'] = x# decision vars
+nlp['f'] = f# objective
+nlp['g'] = g# constraint vector
+
+F = casadi.nlpsol('F','ipopt',nlp)
+sol = F(x0=x_init,ubg=g_ub,lbg=g_lb)# TODO: return success falg
+
+# recovering solution ----------------------------------------------------------
+
+sol = sol['x']
+d = {}
+for k in range(len(x_init)):
+    d[x[k]]=float(sol[k])
+t_opt = []
+x_0_opt = []
+theta_1_opt = []
+u_opt   = []
+for k in range(n):# TODO: clean up variable extraction
+    t_opt.append(k*d[h])
+    x_0_opt.append(d[q[0][k]])
+    theta_1_opt.append(d[q[3][k]])
+    u_opt.append(d[u[k]])
+
+print('h = ',d[h])
+
+# visualization ----------------------------------------------------------------
+
+import matplotlib.pyplot as plt
+
+fig, ax = plt.subplots(3, 1,figsize=(10,90/16.0), dpi=200)
+
+ax[0].plot(t_opt,x_0_opt,'.-k')
+ax[0].set(ylabel=r'$x$')
+ax[0].set_xticks([])
+
+ax[1].plot(t_opt,theta_1_opt,'.-k')
+ax[1].set(ylabel=r'$\theta_1$')
+ax[1].set_xticks([])
+
+ax[2].plot(t_opt,u_opt,'.-k')
+ax[2].set(xlabel='t')
+ax[2].set(ylabel=r'$u$')
+
+plt.savefig('sim.png')
+
+# visualization ----------------------------------------------------------------
+
+from matplotlib.patches import Rectangle
+import matplotlib.animation as manimation
+FFMpegWriter = manimation.writers['ffmpeg']
+writer = FFMpegWriter(fps=10)
+fig = plt.figure(figsize=(10,10), dpi=1000)
+with writer.saving(fig, "sim.gif", 200):
+    for k in range(n):
+        ax = plt.axes()
+        ax.set_aspect('equal', adjustable='box')
+        x_0,y_0 = (x_0_opt[k],0)
+        x_1,y_1 = (x_0_opt[k]+a[1]*math.cos(theta_1_opt[k]),a[1]*math.sin(theta_1_opt[k]))
+        plt.plot([x_0,x_1],[y_0,y_1], 'k')# TODO: <--- these directly come out of solution
+        plt.plot([-x_max,x_max],[0,0],'k')
+        r = 0.1
+        plt.plot([-x_max,-x_max],[-r,r],'k')
+        plt.plot([x_max,x_max],[-r,r],'k')
+        rect = Rectangle((x_0_opt[k]-r,-r),2*r,2*r,facecolor='black')
+        ax.add_patch(rect)
+        circ = plt.Circle((x_1,y_1),r, color='k', fill=True)
+        ax.add_patch(circ)        
+        l = (x_max+a[1])
+        plt.xlim([-l,l])
+        plt.ylim([-l,l])
+        plt.xticks([])
+        plt.yticks([])
+        ax.spines["top"].set_visible(False)
+        ax.spines["bottom"].set_visible(False)
+        ax.spines["left"].set_visible(False)
+        ax.spines["right"].set_visible(False)
+        fig.tight_layout()
+        writer.grab_frame()
+        plt.clf()

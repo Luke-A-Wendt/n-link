@@ -1,13 +1,13 @@
+'''
+using model_1
+'''
+
 import math
 import casadi
 from casadi import cos
 from casadi import sin
 
 n = 100# samples
-
-'''
-using model_1
-'''
 
 # model parameters -------------------------------------------------------------
 

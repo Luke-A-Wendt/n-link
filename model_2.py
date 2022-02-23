@@ -13,7 +13,7 @@ changes
     • new EOM with lagrange multipliers alpha[k] and beta[k]
 '''
 
-n = 6
+n = 1
 
 m = []
 I = []
@@ -57,15 +57,8 @@ for k in range(1,n+1):
 
 L = T-V
 
-alpha = []
-beta = []
-for k in range(n+1):
-    if k == 0:
-        alpha.append(zero)
-        beta.append(zero)
-    else:
-        alpha.append(sym.symbols('alpha['+str(k)+']',cls=sym.Function)(t))
-        beta.append(sym.symbols('beta['+str(k)+']',cls=sym.Function)(t))
+alpha = sym.symbols('alpha[k]',cls=sym.Function)(t)
+beta = sym.symbols('beta[k]',cls=sym.Function)(t)
 
 c_alpha = []
 c_beta = []
@@ -79,8 +72,8 @@ for k in range(n+1):
 
 c = 0
 for k in range(n+1):
-    c += alpha[k]*c_alpha[k]
-    c += beta[k]*c_beta[k]
+    c += alpha*c_alpha[k]
+    c += beta*c_beta[k]
 
 L = L + c
 
@@ -122,32 +115,38 @@ r[0] += sym.Symbol('u[k]')
 
 def qstr(eqn,q):
     for k in range(len(q)):
-        eqn = eqn.subs(sym.Derivative(q[k],(t,2)),sym.Symbol('ddq['+str(k)+'][k]'))
-        eqn = eqn.subs(sym.Derivative(q[k],(t,1)),sym.Symbol('dq['+str(k)+'][k]'))
+        eqn = eqn.subs(sym.Derivative(q[k],(t,2)),sym.Symbol('ddq['+str(k)+']'))
+        eqn = eqn.subs(sym.Derivative(q[k],(t,1)),sym.Symbol('dq['+str(k)+']'))
         eqn = eqn.subs(q[k],sym.Symbol('q['+str(k)+'][k]'))
     eqn = eqn.subs(1.0,1)
-    return str(eqn)
+    # eqn = eqn.subs(sym.symbols('alpha[k]',cls=sym.Function)(t),sym.Symbol('alpha[k]'))
+    # eqn = eqn.subs(sym.symbols('beta[k]',cls=sym.Function)(t),sym.Symbol('beta[k]'))
+    eqn = str(eqn)
+    eqn = eqn.replace('(t)','')
+    eqn = eqn.replace('cos','casadi.cos')
+    eqn = eqn.replace('sin','casadi.sin')
+    return eqn
 
 # print
 f = open('model.txt','a')
 from datetime import datetime
 date = datetime.now().strftime("%m-%d-%y %I:%M:%S %p CST")
-f.write('\n'*2+'n = '+str(n)+' at '+date+\
-    ', the following equations must equal zero\n')
+f.write('\n'*2+'n = '+str(n)+' at '+date+'\n')
 f.write('-'*80+'\n'*2)
-
+f.write('eqs = [\n')
 for c in c_alpha:
-    s,_ =sub_q(c,n)
-    s = str(s)
+    s,_ = sub_q(c,n)
+    s = qstr(s,q)
     if s != '0':
-        f.write(s +'\n'*2 )
+        f.write('\t'+s+',\n')
 
 for c in c_beta:
     s,_ = sub_q(c,n)
-    s = str(s)
+    s = qstr(s,q)
     if s != '0':
-        f.write( s +'\n'*2)
+        f.write('\t'+s+',\n')
 
 for k in range(len(q)):
-    f.write(qstr(r[k],q)+'\n'*2)
+    f.write('\t'+qstr(r[k],q)+',\n')
+f.write(']')
 f.close()
