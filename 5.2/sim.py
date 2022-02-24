@@ -218,31 +218,31 @@ for k in range(n):
 
 f=0
 for k in range(n):
-    f+=u[k]**2
-    f+=1000*pow(q[0][k],2)# x_0
-    for j in range(numer_of_links):
-        j_theta=3*j+3
-        f+=1000*pow(q[j_theta][k]-math.pi/2.0,2)
+    # f+=u[k]**2
+#     f+=pow(q[0][k],2)# x_0
+#     for j in range(numer_of_links):
+#         j_theta=3*j+3
+#         f+=1E3*pow(q[j_theta][k]-math.pi/2.0,2)
     if k < n-1:
-        f += pow((u[k+1]-u[k])/h,2)
-        f += pow( (q[0][k+1]-q[0][k])/h, 2)# dx_0
-        for j in range(numer_of_links):
-            j_x=3*j+1
-            j_y=3*j+2
-            j_theta=3*j+3
-            f+= pow( (q[j_x][k+1]-q[j_x][k])/h, 2)
-            f+= pow( (q[j_y][k+1]-q[j_y][k])/h, 2)
-            f+= pow( (q[j_theta][k+1]-q[j_theta][k])/h, 2)
+#         f += pow((u[k+1]-u[k])/h,2)
+#         f += 1E6*pow( (q[0][k+1]-q[0][k])/h, 2)# dx_0
+#         for j in range(numer_of_links):
+#             j_x=3*j+1
+#             j_y=3*j+2
+#             j_theta=3*j+3
+#             f+= pow( (q[j_x][k+1]-q[j_x][k])/h, 2)
+#             f+= pow( (q[j_y][k+1]-q[j_y][k])/h, 2)
+#             f+= 1E6*pow( (q[j_theta][k+1]-q[j_theta][k])/h, 2)
         if k > 0:
-            f += pow((u[k+1]-2*u[k]+u[k-1])/pow(h,2),2)
+            # f += pow((u[k+1]-2*u[k]+u[k-1])/pow(h,2),2)
             f += pow((q[0][k+1]-2*q[0][k]+q[0][k-1])/pow(h,2),2)# ddx_0
             for j in range(numer_of_links):
-                j_x=3*j+1
-                j_y=3*j+2
+                # j_x=3*j+1
+                # j_y=3*j+2
                 j_theta=3*j+3
-                f+= pow((q[j_x][k+1]-2*q[j_x][k]+q[j_x][k-1])/pow(h,2),2)
-                f+= pow((q[j_y][k+1]-2*q[j_y][k]+q[j_y][k-1])/pow(h,2),2)
-                f+= pow((q[j_theta][k+1]-2*q[j_theta][k]+q[j_theta][k-1])/pow(h,2),2)
+                # f+= pow((q[j_x][k+1]-2*q[j_x][k]+q[j_x][k-1])/pow(h,2),2)
+                # f+= pow((q[j_y][k+1]-2*q[j_y][k]+q[j_y][k-1])/pow(h,2),2)
+                f+= 2*pow((q[j_theta][k+1]-2*q[j_theta][k]+q[j_theta][k-1])/pow(h,2),2)
 
 # solver -----------------------------------------------------------------------
 
