@@ -225,26 +225,49 @@ for j in range(3*numer_of_links+1):
             l.append(d[q[j_][k]])
         x_opt.append(l)
 
+y_opt = []
+l = []
+for k in range(n):
+    l.append(0)
+y_opt.append(l)
+for j in range(3*numer_of_links+1):
+    j_=3*j+2
+    if j_ < 3*numer_of_links+1:
+        l = []
+        for k in range(n):
+            l.append(d[q[j_][k]])
+        y_opt.append(l)
+
+theta_opt = []
+l = []
+for k in range(n):
+    l.append(0)
+theta_opt.append(l)
+for j in range(3*numer_of_links+1):
+    j_=3*j+3
+    if j_ < 3*numer_of_links+1:
+        l = []
+        for k in range(n):
+            l.append(d[q[j_][k]])
+        theta_opt.append(l)
+
 print('h = ',d[h])
 
 # visualization ----------------------------------------------------------------
 
 import matplotlib.pyplot as plt
 
-fig, ax = plt.subplots(3, 1,figsize=(10,90/16.0), dpi=200)
-
+fig, ax = plt.subplots(numer_of_links+2, 1,figsize=(10,90/16.0), dpi=200)
 ax[0].plot(t_opt,x_opt[0],'.-k')
 ax[0].set(ylabel=r'$x$')
 ax[0].set_xticks([])
-
-ax[1].plot(t_opt,theta_1_opt,'.-k')
-ax[1].set(ylabel=r'$\theta_1$')
-ax[1].set_xticks([])
-
-ax[2].plot(t_opt,u_opt,'.-k')
-ax[2].set(xlabel='t')
-ax[2].set(ylabel=r'$u$')
-
+for j in range(1,numer_of_links+1):
+    ax[j].plot(t_opt,theta_opt[j],'.-k')
+    ax[j].set(ylabel=r'$\theta$_'+str(j))
+    ax[j].set_xticks([])
+ax[numer_of_links+1].plot(t_opt,u_opt,'.-k')
+ax[numer_of_links+1].set(xlabel='t')
+ax[numer_of_links+1].set(ylabel=r'$u$')
 plt.savefig('sim.png')
 
 # visualization ----------------------------------------------------------------
@@ -258,17 +281,19 @@ with writer.saving(fig, "sim.gif", 100):
     for k in range(n):
         ax = plt.axes()
         ax.set_aspect('equal', adjustable='box')
-        x_0,y_0 = (x_opt[0][k],y_0_opt[k])#(x_0_opt[k],0)
-        x_1,y_1 = (x_opt[1][k],y_1_opt[k])#(x_0_opt[k]+a[1]*math.cos(theta_1_opt[k]),a[1]*math.sin(theta_1_opt[k]))
-        plt.plot([x_0,x_1],[y_0,y_1], 'k')# TODO: <--- these directly come out of solution
+        x_0,y_0 = (x_opt[0][k],y_opt[0][k])
+        x_1,y_1 = (x_opt[1][k],y_opt[1][k])
+        for j in range(numer_of_links):        
+            plt.plot([x_opt[j][k],x_opt[j+1][k]],[y_opt[j][k],y_opt[j+1][k]],'k')
         plt.plot([-x_max,x_max],[0,0],'k')
         r = 0.1
         plt.plot([-x_max,-x_max],[-r,r],'k')
         plt.plot([x_max,x_max],[-r,r],'k')
         rect = Rectangle((x_opt[0][k]-r,-r),2*r,2*r,facecolor='black')
         ax.add_patch(rect)
-        circ = plt.Circle((x_1,y_1),r, color='k', fill=True)
-        ax.add_patch(circ)        
+        for j in range(1,numer_of_links+1):
+            circ = plt.Circle((x_opt[j][k],y_opt[j][k]),r, color='k', fill=True)
+            ax.add_patch(circ)        
         l = (x_max+a[1])
         plt.xlim([-l,l])
         plt.ylim([-l,l])
