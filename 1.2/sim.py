@@ -195,20 +195,35 @@ d = {}
 for k in range(len(x_init)):
     d[x[k]]=float(sol[k])
 t_opt = []
+u_opt   = []
+for k in range(n):
+    t_opt.append(k*d[h])
+    u_opt.append(d[u[k]])
+
 x_0_opt = []
-y_0_opt = []
 x_1_opt = []
+y_0_opt = []
 y_1_opt = []
 theta_1_opt = []
-u_opt   = []
 for k in range(n):# TODO: clean up variable extraction
-    t_opt.append(k*d[h])
     x_0_opt.append(d[q[0][k]])
-    y_0_opt.append(0)
     x_1_opt.append(d[q[1][k]])
+    y_0_opt.append(0)
     y_1_opt.append(d[q[2][k]])
     theta_1_opt.append(d[q[3][k]])
-    u_opt.append(d[u[k]])
+
+x_opt = []
+l = []
+for k in range(n):
+    l.append(d[q[0][k]])
+x_opt.append(l)
+for j in range(3*numer_of_links+1):
+    j_=3*j+1
+    if j_ < 3*numer_of_links+1:
+        l = []
+        for k in range(n):
+            l.append(d[q[j_][k]])
+        x_opt.append(l)
 
 print('h = ',d[h])
 
@@ -218,7 +233,7 @@ import matplotlib.pyplot as plt
 
 fig, ax = plt.subplots(3, 1,figsize=(10,90/16.0), dpi=200)
 
-ax[0].plot(t_opt,x_0_opt,'.-k')
+ax[0].plot(t_opt,x_opt[0],'.-k')
 ax[0].set(ylabel=r'$x$')
 ax[0].set_xticks([])
 
@@ -238,19 +253,19 @@ from matplotlib.patches import Rectangle
 import matplotlib.animation as manimation
 FFMpegWriter = manimation.writers['ffmpeg']
 writer = FFMpegWriter(fps=10)
-fig = plt.figure(figsize=(10,10), dpi=1000)
-with writer.saving(fig, "sim.gif", 200):
+fig = plt.figure(figsize=(10,10), dpi=100)
+with writer.saving(fig, "sim.gif", 100):
     for k in range(n):
         ax = plt.axes()
         ax.set_aspect('equal', adjustable='box')
-        x_0,y_0 = (x_0_opt[k],y_0_opt[k])#(x_0_opt[k],0)
-        x_1,y_1 = (x_1_opt[k],y_1_opt[k])#(x_0_opt[k]+a[1]*math.cos(theta_1_opt[k]),a[1]*math.sin(theta_1_opt[k]))
+        x_0,y_0 = (x_opt[0][k],y_0_opt[k])#(x_0_opt[k],0)
+        x_1,y_1 = (x_opt[1][k],y_1_opt[k])#(x_0_opt[k]+a[1]*math.cos(theta_1_opt[k]),a[1]*math.sin(theta_1_opt[k]))
         plt.plot([x_0,x_1],[y_0,y_1], 'k')# TODO: <--- these directly come out of solution
         plt.plot([-x_max,x_max],[0,0],'k')
         r = 0.1
         plt.plot([-x_max,-x_max],[-r,r],'k')
         plt.plot([x_max,x_max],[-r,r],'k')
-        rect = Rectangle((x_0_opt[k]-r,-r),2*r,2*r,facecolor='black')
+        rect = Rectangle((x_opt[0][k]-r,-r),2*r,2*r,facecolor='black')
         ax.add_patch(rect)
         circ = plt.Circle((x_1,y_1),r, color='k', fill=True)
         ax.add_patch(circ)        
