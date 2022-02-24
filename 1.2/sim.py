@@ -26,9 +26,6 @@ h_max = 1.0
 
 # variables --------------------------------------------------------------------
 
-q       = []*(3*numer_of_links+1)
-print(q)
-
 u       = []
 alpha   = []
 beta    = []
@@ -36,6 +33,8 @@ for k in range(n):
     u.append(casadi.MX.sym('u_'+str(k)+''))
     alpha.append(casadi.MX.sym('alpha_'+str(k)+''))
     beta.append(casadi.MX.sym('beta_'+str(k)+''))
+
+q = []
 for j in range(3*numer_of_links+1):
     l = []
     for k in range(n):
@@ -134,19 +133,12 @@ for k in range(n):
     g = casadi.vertcat(g,q[0][k])
     g_lb = casadi.vertcat(g_lb,-x_max)
     g_ub = casadi.vertcat(g_ub,x_max)
-
     if k > 0 and k < n-1:
-
         dq = []
         ddq = []
         for j in range(3*numer_of_links+1):
             dq.append((q[j][k+1]-q[j][k])/h)
             ddq.append((q[j][k+1]-2*q[j][k]+q[j][k-1])/pow(h,2))
-
-        print(ddq[0])
-        print(m[0])
-        print(u[k])
-        print(alpha[k])
         eqs = [
             a[1]*casadi.cos(q[3][k]) + q[0][k] - q[1][k],
             a[1]*casadi.sin(q[3][k]) - q[2][k],
