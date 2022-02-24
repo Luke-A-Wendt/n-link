@@ -22,17 +22,14 @@ x_max = 1
 # time step constraints --------------------------------------------------------
 
 h_min = 0.01
-h_max = 1.0
+h_max = 0.1
 
 # variables --------------------------------------------------------------------
 
-u       = []
-alpha   = []
-beta    = []
+
+u = []
 for k in range(n):
     u.append(casadi.MX.sym('u_'+str(k)+''))
-    alpha.append(casadi.MX.sym('alpha_'+str(k)+''))
-    beta.append(casadi.MX.sym('beta_'+str(k)+''))
 
 q = []
 for j in range(3*numer_of_links+1):
@@ -40,6 +37,20 @@ for j in range(3*numer_of_links+1):
     for k in range(n):
         l.append(casadi.MX.sym('q_'+str(j)+'_'+str(k)+''))
     q.append(l)
+
+alpha = []
+for j in range(numer_of_links+1):
+    l = []
+    for k in range(n):
+        l.append(casadi.MX.sym('alpha_'+str(j)+'_'+str(k)+''))
+    alpha.append(l)
+
+beta = []
+for j in range(numer_of_links+1):
+    l = []
+    for k in range(n):
+        l.append(casadi.MX.sym('alpha_'+str(j)+'_'+str(k)+''))
+    beta.append(l)
 
 h = casadi.MX.sym('h')
 
@@ -56,17 +67,19 @@ for k in range(n):
             u[k]
         )
     x_init+=[0]
-    x = casadi.vertcat(x,
-            alpha[k]
-        )
-    x_init+=[0]
-    x = casadi.vertcat(x,
-            beta[k]
-        )
-    x_init+=[0]
     for j in range(3*numer_of_links+1):
         x = casadi.vertcat(x,
                 q[j][k]
+            )
+        x_init+=[0]
+    for j in range(1,numer_of_links+1):
+        x = casadi.vertcat(x,
+                alpha[j][k]
+            )
+        x_init+=[0]
+    for j in range(1,numer_of_links+1):
+        x = casadi.vertcat(x,
+                beta[j][k]
             )
         x_init+=[0]
 
@@ -133,20 +146,24 @@ for k in range(n):
     g = casadi.vertcat(g,q[0][k])
     g_lb = casadi.vertcat(g_lb,-x_max)
     g_ub = casadi.vertcat(g_ub,x_max)
+
     if k > 0 and k < n-1:
+
         dq = []
         ddq = []
         for j in range(3*numer_of_links+1):
             dq.append((q[j][k+1]-q[j][k])/h)
             ddq.append((q[j][k+1]-2*q[j][k]+q[j][k-1])/pow(h,2))
+
         eqs = [
             a[1]*casadi.cos(q[3][k]) + q[0][k] - q[1][k],
             a[1]*casadi.sin(q[3][k]) - q[2][k],
-            -ddq[0]*m[0] + u[k] + alpha[k],
-            -ddq[1]*m[1] - alpha[k],
-            -ddq[2]*m[1] - 9.81*m[1] - beta[k],
-            -I[1]*ddq[3] - a[1]*alpha[k]*casadi.sin(q[3][k]) + a[1]*beta[k]*casadi.cos(q[3][k]),
+            alpha[1][k] - ddq[0]*m[0] + u[k],
+            -alpha[1][k] - ddq[1]*m[1],
+            -beta[1][k] - ddq[2]*m[1] - 9.81*m[1],
+            -I[1]*ddq[3] - a[1]*alpha[1][k]*casadi.sin(q[3][k]) + a[1]*beta[1][k]*casadi.cos(q[3][k])
         ]
+
         for eq in eqs:
             g = casadi.vertcat(g,eq)
             g_lb = casadi.vertcat(g_lb,0)
@@ -154,21 +171,36 @@ for k in range(n):
 
 # objective function ----------------------------------------------------------
 
-f=h
+f=0
 for k in range(n):
-    f+=1000*pow(q[0][k],2)
-    for j in range(3*numer_of_links+1):
-        if j>0 and j%3 == 0:# absolute angles at j = 3,6,9,...
-            f+=1000*pow(q[j][k]-math.pi/2.0,2)
     f+=u[k]**2
+    f+=1000*pow(q[0][k],2)# x_0
+    for j in range(numer_of_links):
+        j_theta=3*j+3
+        f+=1000*pow(q[j_theta][k]-math.pi/2.0,2)
+    for j in range(1,numer_of_links+1):
+        f+=pow(alpha[j][k],2)
+        f+=pow(beta[j][k],2)
     if k < n-1:
         f += pow((u[k+1]-u[k])/h,2)
-        for j in range(3*numer_of_links+1):
-            f+= pow( (q[j][k+1]-q[j][k])/h, 2)
+        f += pow( (q[0][k+1]-q[0][k])/h, 2)# dx_0
+        for j in range(numer_of_links):
+            j_x=3*j+1
+            j_y=3*j+2
+            j_theta=3*j+3
+            f+= pow( (q[j_x][k+1]-q[j_x][k])/h, 2)
+            f+= pow( (q[j_y][k+1]-q[j_y][k])/h, 2)
+            f+= pow( (q[j_theta][k+1]-q[j_theta][k])/h, 2)
         if k > 0:
             f += pow((u[k+1]-2*u[k]+u[k-1])/pow(h,2),2)
-            for j in range(3*numer_of_links+1):
-                f+= pow((q[j][k+1]-2*q[j][k]+q[j][k-1])/pow(h,2),2)
+            f += pow((q[0][k+1]-2*q[0][k]+q[0][k-1])/pow(h,2),2)# ddx_0
+            for j in range(numer_of_links):
+                j_x=3*j+1
+                j_y=3*j+2
+                j_theta=3*j+3
+                f+= pow((q[j_x][k+1]-2*q[j_x][k]+q[j_x][k-1])/pow(h,2),2)
+                f+= pow((q[j_y][k+1]-2*q[j_y][k]+q[j_y][k-1])/pow(h,2),2)
+                f+= pow((q[j_theta][k+1]-2*q[j_theta][k]+q[j_theta][k-1])/pow(h,2),2)
 
 # solver -----------------------------------------------------------------------
 
@@ -192,24 +224,12 @@ for k in range(n):
     t_opt.append(k*d[h])
     u_opt.append(d[u[k]])
 
-x_0_opt = []
-x_1_opt = []
-y_0_opt = []
-y_1_opt = []
-theta_1_opt = []
-for k in range(n):# TODO: clean up variable extraction
-    x_0_opt.append(d[q[0][k]])
-    x_1_opt.append(d[q[1][k]])
-    y_0_opt.append(0)
-    y_1_opt.append(d[q[2][k]])
-    theta_1_opt.append(d[q[3][k]])
-
 x_opt = []
 l = []
 for k in range(n):
     l.append(d[q[0][k]])
 x_opt.append(l)
-for j in range(3*numer_of_links+1):
+for j in range(3*numer_of_links+1):# TODO: only need up to num_links
     j_=3*j+1
     if j_ < 3*numer_of_links+1:
         l = []
