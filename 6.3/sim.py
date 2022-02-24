@@ -178,11 +178,15 @@ g_ub = casadi.vertcat(g_ub,h_max)
 
 # constraints at each k
 
-for k in range(n):
+g = casadi.vertcat(g,s_ddx[0],s_ddtheta[0])# TODO: exclude these var
+g_lb = casadi.vertcat(g_lb,0,0)
+g_ub = casadi.vertcat(g_ub,casadi.inf,casadi.inf)
 
-    g = casadi.vertcat(g,s_ddx[k],s_ddtheta[k])
-    g_lb = casadi.vertcat(g_lb,0,0)
-    g_ub = casadi.vertcat(g_ub,casadi.inf,casadi.inf)
+g = casadi.vertcat(g,s_ddx[-1],s_ddtheta[-1])# TODO: exclude these var
+g_lb = casadi.vertcat(g_lb,0,0)
+g_ub = casadi.vertcat(g_ub,casadi.inf,casadi.inf)
+
+for k in range(n):
 
     g = casadi.vertcat(g,q[0][k])
     g_lb = casadi.vertcat(g_lb,-x_max)
@@ -257,11 +261,6 @@ for k in range(n):
 
 f=0
 for k in range(n):
-    # f+=u[k]**2
-    # f+=pow(q[0][k],2)# x_0
-    # for j in range(numer_of_links):
-    #     j_theta=3*j+3
-    #     f+=pow(q[j_theta][k]-math.pi/2.0,2)
     f+=s_ddx[k]
     f+=s_ddtheta[k]
 
