@@ -185,11 +185,11 @@ for k in range(n):
     for j in range(3*numer_of_links+1):
         if j>0 and j%3 == 0:# absolute angles at j = 3,6,9,...
             f+=1000*pow(q[j][k]-math.pi/2.0,2)
-    f+=1000*u[k]**2
+    f+=u[k]**2
     if k < n-1:
-        f += 1000*pow((u[k+1]-u[k])/h,2)
+        f += pow((u[k+1]-u[k])/h,2)
         for j in range(3*numer_of_links+1):
-            f+= pow( (q[j][k+1]-q[j][k])/h, 2)
+            f+= 1E10*pow( (q[j][k+1]-q[j][k])/h, 2)
         if k > 0:
             f += pow((u[k+1]-2*u[k]+u[k-1])/pow(h,2),2)
             for j in range(3*numer_of_links+1):
