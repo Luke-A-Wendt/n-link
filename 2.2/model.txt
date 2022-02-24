@@ -4,10 +4,8 @@ n = 2 at 02-23-22 10:15:55 PM CST
 --------------------------------------------------------------------------------
 
 eqs = [
-	alpha[0][k],
 	a[1]*casadi.cos(q[3][k]) + q[0][k] - q[1][k],
 	a[2]*casadi.cos(q[6][k]) + q[1][k] - q[4][k],
-	alpha[0][k],
 	a[1]*casadi.sin(q[3][k]) - q[2][k],
 	a[2]*casadi.sin(q[6][k]) + q[2][k] - q[5][k],
 	alpha[1][k] - ddq[0]*m[0] + u[k],
@@ -16,5 +14,5 @@ eqs = [
 	-I[1]*ddq[3] - a[1]*alpha[1][k]*casadi.sin(q[3][k]) + a[1]*beta[1][k]*casadi.cos(q[3][k]),
 	-alpha[2][k] - ddq[4]*m[2],
 	-beta[2][k] - ddq[5]*m[2] - 9.81*m[2],
-	-I[2]*ddq[6] - a[2]*alpha[2][k]*casadi.sin(q[6][k]) + a[2]*beta[2][k]*casadi.cos(q[6][k]),
+	-I[2]*ddq[6] - a[2]*alpha[2][k]*casadi.sin(q[6][k]) + a[2]*beta[2][k]*casadi.cos(q[6][k])
 ]

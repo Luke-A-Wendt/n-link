@@ -34,6 +34,12 @@
 
 ![n-link](/.readme/notes/16455457269533866.png)
 ![lagrange](/.readme/notes/16455488256137190.png)
+
+## NOTE: 
+- both methods converge much faster if given good initialization
+- the lagrange method lets you initialize x and y as well as theta,
+    which appears to make convergence faster
+
 ![inf-link](/.readme/notes/16455477895441790.png)
 
 # references

@@ -67,21 +67,46 @@ for k in range(n):
             u[k]
         )
     x_init+=[0]
-    for j in range(3*numer_of_links+1):
+    x = casadi.vertcat(x,
+            q[0][k]
+        )
+    x_init+=[0]
+    a_sum = 0
+    for j in range(numer_of_links):
+        j_x=3*j+1
+        j_y=3*j+2
+        j_theta=3*j+3
+
         x = casadi.vertcat(x,
-                q[j][k]
+                q[j_x][k]
             )
         x_init+=[0]
+
+        a_sum += a[j+1]
+        if k < n/2:
+            x = casadi.vertcat(x,
+                    q[j_y][k]
+                )
+            x_init+=[-a_sum]
+            x = casadi.vertcat(x,
+                    q[j_theta][k]
+                )
+            x_init+=[-math.pi/2.0]
+        else:
+            x = casadi.vertcat(x,
+                    q[j_y][k]
+                )
+            x_init+=[a_sum]
+            x = casadi.vertcat(x,
+                    q[j_theta][k]
+                )
+            x_init+=[math.pi/2.0]
+
     for j in range(1,numer_of_links+1):
         x = casadi.vertcat(x,
-                alpha[j][k]
+                alpha[j][k],beta[j][k]
             )
-        x_init+=[0]
-    for j in range(1,numer_of_links+1):
-        x = casadi.vertcat(x,
-                beta[j][k]
-            )
-        x_init+=[0]
+        x_init+=[0,0]
 
 # constraint equations ---------------------------------------------------------
 
@@ -178,9 +203,6 @@ for k in range(n):
     for j in range(numer_of_links):
         j_theta=3*j+3
         f+=1000*pow(q[j_theta][k]-math.pi/2.0,2)
-    for j in range(1,numer_of_links+1):
-        f+=pow(alpha[j][k],2)
-        f+=pow(beta[j][k],2)
     if k < n-1:
         f += pow((u[k+1]-u[k])/h,2)
         f += pow( (q[0][k+1]-q[0][k])/h, 2)# dx_0
@@ -301,7 +323,9 @@ with writer.saving(fig, "sim.gif", 100):
         for j in range(1,numer_of_links+1):
             circ = plt.Circle((x_opt[j][k],y_opt[j][k]),r, color='k', fill=True)
             ax.add_patch(circ)        
-        l = (x_max+a[1])
+        l = x_max
+        for j in range(len(a)):
+            l += a[j]
         plt.xlim([-l,l])
         plt.ylim([-l,l])
         plt.xticks([])

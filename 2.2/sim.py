@@ -4,7 +4,6 @@ using model_2
 
 import math
 import casadi
-from random import random as rand
 
 n = 100# samples
 numer_of_links = 2
@@ -23,7 +22,7 @@ x_max = 1
 # time step constraints --------------------------------------------------------
 
 h_min = 0.01
-h_max = 1.0
+h_max = 0.1
 
 # variables --------------------------------------------------------------------
 
@@ -67,22 +66,47 @@ for k in range(n):
     x = casadi.vertcat(x,
             u[k]
         )
-    x_init+=[rand()]
-    for j in range(3*numer_of_links+1):
+    x_init+=[0]
+    x = casadi.vertcat(x,
+            q[0][k]
+        )
+    x_init+=[0]
+    a_sum = 0
+    for j in range(numer_of_links):
+        j_x=3*j+1
+        j_y=3*j+2
+        j_theta=3*j+3
+
         x = casadi.vertcat(x,
-                q[j][k]
-            )
-        x_init+=[rand()]
-    for j in range(numer_of_links+1):
-        x = casadi.vertcat(x,
-                alpha[j][k]
+                q[j_x][k]
             )
         x_init+=[0]
-    for j in range(numer_of_links+1):
+
+        a_sum += a[j+1]
+        if k < n/2:
+            x = casadi.vertcat(x,
+                    q[j_y][k]
+                )
+            x_init+=[-a_sum]
+            x = casadi.vertcat(x,
+                    q[j_theta][k]
+                )
+            x_init+=[-math.pi/2.0]
+        else:
+            x = casadi.vertcat(x,
+                    q[j_y][k]
+                )
+            x_init+=[a_sum]
+            x = casadi.vertcat(x,
+                    q[j_theta][k]
+                )
+            x_init+=[math.pi/2.0]
+
+    for j in range(1,numer_of_links+1):
         x = casadi.vertcat(x,
-                beta[j][k]
+                alpha[j][k],beta[j][k]
             )
-        x_init+=[0]
+        x_init+=[0,0]
 
 # constraint equations ---------------------------------------------------------
 
@@ -157,10 +181,8 @@ for k in range(n):
             ddq.append((q[j][k+1]-2*q[j][k]+q[j][k-1])/pow(h,2))
 
         eqs = [
-            alpha[0][k],
             a[1]*casadi.cos(q[3][k]) + q[0][k] - q[1][k],
             a[2]*casadi.cos(q[6][k]) + q[1][k] - q[4][k],
-            alpha[0][k],
             a[1]*casadi.sin(q[3][k]) - q[2][k],
             a[2]*casadi.sin(q[6][k]) + q[2][k] - q[5][k],
             alpha[1][k] - ddq[0]*m[0] + u[k],
@@ -179,21 +201,33 @@ for k in range(n):
 
 # objective function ----------------------------------------------------------
 
-f=h
+f=0
 for k in range(n):
-    f+=pow(q[0][k],2)
-    for j in range(3*numer_of_links+1):
-        if j>0 and j%3 == 0:# absolute angles at j = 3,6,9,...
-            f+=1000*pow(q[j][k]-math.pi/2.0,2)
     f+=u[k]**2
+    f+=1000*pow(q[0][k],2)# x_0
+    for j in range(numer_of_links):
+        j_theta=3*j+3
+        f+=1000*pow(q[j_theta][k]-math.pi/2.0,2)
     if k < n-1:
         f += pow((u[k+1]-u[k])/h,2)
-        for j in range(3*numer_of_links+1):
-            f+= 1E10*pow( (q[j][k+1]-q[j][k])/h, 2)
+        f += pow( (q[0][k+1]-q[0][k])/h, 2)# dx_0
+        for j in range(numer_of_links):
+            j_x=3*j+1
+            j_y=3*j+2
+            j_theta=3*j+3
+            f+= pow( (q[j_x][k+1]-q[j_x][k])/h, 2)
+            f+= pow( (q[j_y][k+1]-q[j_y][k])/h, 2)
+            f+= pow( (q[j_theta][k+1]-q[j_theta][k])/h, 2)
         if k > 0:
             f += pow((u[k+1]-2*u[k]+u[k-1])/pow(h,2),2)
-            for j in range(3*numer_of_links+1):
-                f+= pow((q[j][k+1]-2*q[j][k]+q[j][k-1])/pow(h,2),2)
+            f += pow((q[0][k+1]-2*q[0][k]+q[0][k-1])/pow(h,2),2)# ddx_0
+            for j in range(numer_of_links):
+                j_x=3*j+1
+                j_y=3*j+2
+                j_theta=3*j+3
+                f+= pow((q[j_x][k+1]-2*q[j_x][k]+q[j_x][k-1])/pow(h,2),2)
+                f+= pow((q[j_y][k+1]-2*q[j_y][k]+q[j_y][k-1])/pow(h,2),2)
+                f+= pow((q[j_theta][k+1]-2*q[j_theta][k]+q[j_theta][k-1])/pow(h,2),2)
 
 # solver -----------------------------------------------------------------------
 
@@ -217,56 +251,41 @@ for k in range(n):
     t_opt.append(k*d[h])
     u_opt.append(d[u[k]])
 
-x_0_opt = []
-x_1_opt = []
-y_0_opt = []
-y_1_opt = []
-theta_1_opt = []
-for k in range(n):# TODO: clean up variable extraction
-    x_0_opt.append(d[q[0][k]])
-    x_1_opt.append(d[q[1][k]])
-    y_0_opt.append(0)
-    y_1_opt.append(d[q[2][k]])
-    theta_1_opt.append(d[q[3][k]])
-
 x_opt = []
 l = []
 for k in range(n):
     l.append(d[q[0][k]])
 x_opt.append(l)
-for j in range(3*numer_of_links+1):
-    j_=3*j+1
-    if j_ < 3*numer_of_links+1:
-        l = []
-        for k in range(n):
-            l.append(d[q[j_][k]])
-        x_opt.append(l)
+for j in range(numer_of_links):
+    j_x=3*j+1
+    l = []
+    for k in range(n):
+        l.append(d[q[j_x][k]])
+    x_opt.append(l)
 
 y_opt = []
 l = []
 for k in range(n):
     l.append(0)
 y_opt.append(l)
-for j in range(3*numer_of_links+1):
-    j_=3*j+2
-    if j_ < 3*numer_of_links+1:
-        l = []
-        for k in range(n):
-            l.append(d[q[j_][k]])
-        y_opt.append(l)
+for j in range(numer_of_links):
+    j_y=3*j+2
+    l = []
+    for k in range(n):
+        l.append(d[q[j_y][k]])
+    y_opt.append(l)
 
 theta_opt = []
 l = []
 for k in range(n):
     l.append(0)
 theta_opt.append(l)
-for j in range(3*numer_of_links+1):
-    j_=3*j+3
-    if j_ < 3*numer_of_links+1:
-        l = []
-        for k in range(n):
-            l.append(d[q[j_][k]])
-        theta_opt.append(l)
+for j in range(numer_of_links):
+    j_theta=3*j+3
+    l = []
+    for k in range(n):
+        l.append(d[q[j_theta][k]])
+    theta_opt.append(l)
 
 print('h = ',d[h])
 
@@ -298,8 +317,6 @@ with writer.saving(fig, "sim.gif", 100):
     for k in range(n):
         ax = plt.axes()
         ax.set_aspect('equal', adjustable='box')
-        x_0,y_0 = (x_opt[0][k],y_opt[0][k])
-        x_1,y_1 = (x_opt[1][k],y_opt[1][k])
         for j in range(numer_of_links):        
             plt.plot([x_opt[j][k],x_opt[j+1][k]],[y_opt[j][k],y_opt[j+1][k]],'k')
         plt.plot([-x_max,x_max],[0,0],'k')
@@ -310,8 +327,10 @@ with writer.saving(fig, "sim.gif", 100):
         ax.add_patch(rect)
         for j in range(1,numer_of_links+1):
             circ = plt.Circle((x_opt[j][k],y_opt[j][k]),r, color='k', fill=True)
-            ax.add_patch(circ)        
-        l = (x_max+a[1])
+            ax.add_patch(circ)
+        l = x_max
+        for j in range(len(a)):
+            l += a[j]
         plt.xlim([-l,l])
         plt.ylim([-l,l])
         plt.xticks([])

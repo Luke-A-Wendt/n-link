@@ -13,7 +13,7 @@ changes
     • new EOM with lagrange multipliers alpha[k] and beta[k]
 '''
 
-n = 2
+n = 6
 
 m = []
 I = []
