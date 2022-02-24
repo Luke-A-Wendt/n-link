@@ -1,6 +1,6 @@
 
 
-n = 2 at 02-23-22 08:54:15 PM CST
+n = 2 at 02-23-22 09:45:51 PM CST
 --------------------------------------------------------------------------------
 
 eqs = [
@@ -8,11 +8,30 @@ eqs = [
 	a[2]*casadi.cos(q[6][k]) + q[1][k] - q[4][k],
 	a[1]*casadi.sin(q[3][k]) - q[2][k],
 	a[2]*casadi.sin(q[6][k]) + q[2][k] - q[5][k],
-	-ddq[0]*m[0] + u[k] + alpha[k],
-	-ddq[1]*m[1],
-	-ddq[2]*m[1] - 9.81*m[1],
-	-I[1]*ddq[3] - a[1]*alpha[k]*casadi.sin(q[3][k]) + a[1]*beta[k]*casadi.cos(q[3][k]),
-	-ddq[4]*m[2] - alpha[k],
-	-ddq[5]*m[2] - 9.81*m[2] - beta[k],
-	-I[2]*ddq[6] - a[2]*alpha[k]*casadi.sin(q[6][k]) + a[2]*beta[k]*casadi.cos(q[6][k]),
+	alpha[1][k] - ddq[0]*m[0] + u[k],
+	-alpha[1][k] + alpha[2][k] - ddq[1]*m[1],
+	-beta[1][k] + beta[2][k] - ddq[2]*m[1] - 9.81*m[1],
+	-I[1]*ddq[3] - a[1]*alpha[1][k]*casadi.sin(q[3][k]) + a[1]*beta[1][k]*casadi.cos(q[3][k]),
+	-alpha[2][k] - ddq[4]*m[2],
+	-beta[2][k] - ddq[5]*m[2] - 9.81*m[2],
+	-I[2]*ddq[6] - a[2]*alpha[2][k]*casadi.sin(q[6][k]) + a[2]*beta[2][k]*casadi.cos(q[6][k])
+]
+
+n = 2 at 02-23-22 09:50:04 PM CST
+--------------------------------------------------------------------------------
+
+eqs = [
+	alpha[0][k],
+	a[1]*casadi.cos(q[3][k]) + q[0][k] - q[1][k],
+	a[2]*casadi.cos(q[6][k]) + q[1][k] - q[4][k],
+	alpha[0][k],
+	a[1]*casadi.sin(q[3][k]) - q[2][k],
+	a[2]*casadi.sin(q[6][k]) + q[2][k] - q[5][k],
+	alpha[1][k] - ddq[0]*m[0] + u[k],
+	-alpha[1][k] + alpha[2][k] - ddq[1]*m[1],
+	-beta[1][k] + beta[2][k] - ddq[2]*m[1] - 9.81*m[1],
+	-I[1]*ddq[3] - a[1]*alpha[1][k]*casadi.sin(q[3][k]) + a[1]*beta[1][k]*casadi.cos(q[3][k]),
+	-alpha[2][k] - ddq[4]*m[2],
+	-beta[2][k] - ddq[5]*m[2] - 9.81*m[2],
+	-I[2]*ddq[6] - a[2]*alpha[2][k]*casadi.sin(q[6][k]) + a[2]*beta[2][k]*casadi.cos(q[6][k]),
 ]

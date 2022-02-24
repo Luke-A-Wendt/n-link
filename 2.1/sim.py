@@ -4,6 +4,7 @@ using model_2
 
 import math
 import casadi
+from random import random as rand
 
 n = 100# samples
 numer_of_links = 2
@@ -27,20 +28,30 @@ h_max = 1.0
 # variables --------------------------------------------------------------------
 
 
-u       = []
-alpha   = []
-beta    = []
+u = []
 for k in range(n):
     u.append(casadi.MX.sym('u_'+str(k)+''))
-    alpha.append(casadi.MX.sym('alpha_'+str(k)+''))
-    beta.append(casadi.MX.sym('beta_'+str(k)+''))
 
-q       = []
+q = []
 for j in range(3*numer_of_links+1):
     l = []
     for k in range(n):
         l.append(casadi.MX.sym('q_'+str(j)+'_'+str(k)+''))
     q.append(l)
+
+alpha = []
+for j in range(numer_of_links+1):
+    l = []
+    for k in range(n):
+        l.append(casadi.MX.sym('alpha_'+str(j)+'_'+str(k)+''))
+    alpha.append(l)
+
+beta = []
+for j in range(numer_of_links+1):
+    l = []
+    for k in range(n):
+        l.append(casadi.MX.sym('alpha_'+str(j)+'_'+str(k)+''))
+    beta.append(l)
 
 h = casadi.MX.sym('h')
 
@@ -56,18 +67,20 @@ for k in range(n):
     x = casadi.vertcat(x,
             u[k]
         )
-    x_init+=[0]
-    x = casadi.vertcat(x,
-            alpha[k]
-        )
-    x_init+=[0]
-    x = casadi.vertcat(x,
-            beta[k]
-        )
-    x_init+=[0]
+    x_init+=[rand()]
     for j in range(3*numer_of_links+1):
         x = casadi.vertcat(x,
                 q[j][k]
+            )
+        x_init+=[rand()]
+    for j in range(numer_of_links+1):
+        x = casadi.vertcat(x,
+                alpha[j][k]
+            )
+        x_init+=[0]
+    for j in range(numer_of_links+1):
+        x = casadi.vertcat(x,
+                beta[j][k]
             )
         x_init+=[0]
 
@@ -144,18 +157,21 @@ for k in range(n):
             ddq.append((q[j][k+1]-2*q[j][k]+q[j][k-1])/pow(h,2))
 
         eqs = [
+            alpha[0][k],
             a[1]*casadi.cos(q[3][k]) + q[0][k] - q[1][k],
             a[2]*casadi.cos(q[6][k]) + q[1][k] - q[4][k],
+            alpha[0][k],
             a[1]*casadi.sin(q[3][k]) - q[2][k],
             a[2]*casadi.sin(q[6][k]) + q[2][k] - q[5][k],
-            -ddq[0]*m[0] + u[k] + alpha[k],
-            -ddq[1]*m[1],
-            -ddq[2]*m[1] - 9.81*m[1],
-            -I[1]*ddq[3] - a[1]*alpha[k]*casadi.sin(q[3][k]) + a[1]*beta[k]*casadi.cos(q[3][k]),
-            -ddq[4]*m[2] - alpha[k],
-            -ddq[5]*m[2] - 9.81*m[2] - beta[k],
-            -I[2]*ddq[6] - a[2]*alpha[k]*casadi.sin(q[6][k]) + a[2]*beta[k]*casadi.cos(q[6][k]),
+            alpha[1][k] - ddq[0]*m[0] + u[k],
+            -alpha[1][k] + alpha[2][k] - ddq[1]*m[1],
+            -beta[1][k] + beta[2][k] - ddq[2]*m[1] - 9.81*m[1],
+            -I[1]*ddq[3] - a[1]*alpha[1][k]*casadi.sin(q[3][k]) + a[1]*beta[1][k]*casadi.cos(q[3][k]),
+            -alpha[2][k] - ddq[4]*m[2],
+            -beta[2][k] - ddq[5]*m[2] - 9.81*m[2],
+            -I[2]*ddq[6] - a[2]*alpha[2][k]*casadi.sin(q[6][k]) + a[2]*beta[2][k]*casadi.cos(q[6][k])
         ]
+
         for eq in eqs:
             g = casadi.vertcat(g,eq)
             g_lb = casadi.vertcat(g_lb,0)
@@ -165,13 +181,13 @@ for k in range(n):
 
 f=h
 for k in range(n):
-    f+=1000*pow(q[0][k],2)
+    f+=pow(q[0][k],2)
     for j in range(3*numer_of_links+1):
         if j>0 and j%3 == 0:# absolute angles at j = 3,6,9,...
             f+=1000*pow(q[j][k]-math.pi/2.0,2)
-    f+=u[k]**2
+    f+=1000*u[k]**2
     if k < n-1:
-        f += pow((u[k+1]-u[k])/h,2)
+        f += 1000*pow((u[k+1]-u[k])/h,2)
         for j in range(3*numer_of_links+1):
             f+= pow( (q[j][k+1]-q[j][k])/h, 2)
         if k > 0:

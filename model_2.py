@@ -36,14 +36,20 @@ zero = 0*zero(t)
 x = []
 y = []
 theta = []
+alpha = []
+beta = []
 for k in range(n+1):
     x.append(sym.symbols('x['+str(k)+']',cls=sym.Function)(t))
     if k == 0:
         y.append(zero)
         theta.append(zero)
+        alpha.append(zero)
+        beta.append(zero)
     else:
         y.append(sym.symbols('y['+str(k)+']',cls=sym.Function)(t))
         theta.append(sym.symbols('theta['+str(k)+']',cls=sym.Function)(t))
+        alpha.append(sym.symbols('alpha['+str(k)+']',cls=sym.Function)(t))
+        beta.append(sym.symbols('beta['+str(k)+']',cls=sym.Function)(t))
 
 T = (m[0]/2)*x[0].diff(t)**2
 for k in range(1,n+1):
@@ -57,9 +63,6 @@ for k in range(1,n+1):
 
 L = T-V
 
-alpha = sym.symbols('alpha[k]',cls=sym.Function)(t)
-beta = sym.symbols('beta[k]',cls=sym.Function)(t)
-
 c_alpha = []
 c_beta = []
 for k in range(n+1):
@@ -72,12 +75,10 @@ for k in range(n+1):
 
 c = 0
 for k in range(n+1):
-    c += alpha*c_alpha[k]
-    c += beta*c_beta[k]
+    c += alpha[k]*c_alpha[k]
+    c += beta[k]*c_beta[k]
 
 L = L + c
-
-sym.pprint(L)
 
 def sub_q(L,n):
 
@@ -113,14 +114,20 @@ def EL(L,q):# e.g., q_k = x(t)
 r = EL(L,q)
 r[0] += sym.Symbol('u[k]')
 
-def qstr(eqn,q):
+def qstr(eqn,q,alpha,beta):
     for k in range(len(q)):
         eqn = eqn.subs(sym.Derivative(q[k],(t,2)),sym.Symbol('ddq['+str(k)+']'))
         eqn = eqn.subs(sym.Derivative(q[k],(t,1)),sym.Symbol('dq['+str(k)+']'))
         eqn = eqn.subs(q[k],sym.Symbol('q['+str(k)+'][k]'))
+    for k in range(len(alpha)):
+        eqn = eqn.subs(sym.Derivative(alpha[k],(t,2)),sym.Symbol('ddalpha['+str(k)+']'))
+        eqn = eqn.subs(sym.Derivative(alpha[k],(t,1)),sym.Symbol('dalpha['+str(k)+']'))
+        eqn = eqn.subs(alpha[k],sym.Symbol('alpha['+str(k)+'][k]'))
+    for k in range(len(beta)):
+        eqn = eqn.subs(sym.Derivative(beta[k],(t,2)),sym.Symbol('ddbeta['+str(k)+']'))
+        eqn = eqn.subs(sym.Derivative(beta[k],(t,1)),sym.Symbol('dbeta['+str(k)+']'))
+        eqn = eqn.subs(beta[k],sym.Symbol('beta['+str(k)+'][k]'))
     eqn = eqn.subs(1.0,1)
-    # eqn = eqn.subs(sym.symbols('alpha[k]',cls=sym.Function)(t),sym.Symbol('alpha[k]'))
-    # eqn = eqn.subs(sym.symbols('beta[k]',cls=sym.Function)(t),sym.Symbol('beta[k]'))
     eqn = str(eqn)
     eqn = eqn.replace('(t)','')
     eqn = eqn.replace('cos','casadi.cos')
@@ -136,17 +143,17 @@ f.write('-'*80+'\n'*2)
 f.write('eqs = [\n')
 for c in c_alpha:
     s,_ = sub_q(c,n)
-    s = qstr(s,q)
+    s = qstr(s,q,alpha,beta)
     if s != '0':
         f.write('\t'+s+',\n')
 
 for c in c_beta:
     s,_ = sub_q(c,n)
-    s = qstr(s,q)
+    s = qstr(s,q,alpha,beta)
     if s != '0':
         f.write('\t'+s+',\n')
 
 for k in range(len(q)):
-    f.write('\t'+qstr(r[k],q)+',\n')
+    f.write('\t'+qstr(r[k],q,alpha,beta)+',\n')
 f.write(']')
 f.close()
