@@ -27,13 +27,15 @@ h_max = 1.0
 # variables --------------------------------------------------------------------
 
 q       = []*(3*numer_of_links+1)
+print(q)
+
 u       = []
 alpha   = []
 beta    = []
 for k in range(n):
-    u.append(casadi.MX.sym('u_'+str(k)))
-    alpha.append(casadi.MX.sym('alpha_'+str(k)))
-    beta.append(casadi.MX.sym('beta_'+str(k)))
+    u.append(casadi.MX.sym('u_'+str(k)+''))
+    alpha.append(casadi.MX.sym('alpha_'+str(k)+''))
+    beta.append(casadi.MX.sym('beta_'+str(k)+''))
 for j in range(3*numer_of_links+1):
     l = []
     for k in range(n):
@@ -83,13 +85,11 @@ g = casadi.vertcat(g,
 g_lb = casadi.vertcat(g_lb,0)
 g_ub = casadi.vertcat(g_ub,0)
 
-for j in range(3*numer_of_links+1):
-    if j>0 and j%3 == 0:# absolute angles at j = 3,6,9,...
-        g = casadi.vertcat(g,
-            q[j][0]+math.pi/2.0
-            )
-        g_lb = casadi.vertcat(g_lb,0)
-        g_ub = casadi.vertcat(g_ub,0)
+g = casadi.vertcat(g,
+    q[3][0]+math.pi/2.0# <--------------------- TODO: only the angles
+    )
+g_lb = casadi.vertcat(g_lb,0)
+g_ub = casadi.vertcat(g_ub,0)
 
 for j in range(3*numer_of_links+1):
     g = casadi.vertcat(g,
@@ -106,13 +106,11 @@ g = casadi.vertcat(g,
 g_lb = casadi.vertcat(g_lb,0)
 g_ub = casadi.vertcat(g_ub,0)
 
-for j in range(3*numer_of_links+1):
-    if j>0 and j%3 == 0:# absolute angles at j = 3,6,9,...
-        g = casadi.vertcat(g,
-            q[j][-1]-math.pi/2.0
-            )
-        g_lb = casadi.vertcat(g_lb,0)
-        g_ub = casadi.vertcat(g_ub,0)
+g = casadi.vertcat(g,
+    q[3][-1]-math.pi/2.0# <--------------------- TODO: only the angles
+    )
+g_lb = casadi.vertcat(g_lb,0)
+g_ub = casadi.vertcat(g_ub,0)
 
 for j in range(3*numer_of_links+1):
     g = casadi.vertcat(g,
@@ -130,7 +128,7 @@ g_ub = casadi.vertcat(g_ub,h_max)
 for k in range(n):
 
     g = casadi.vertcat(g,q[0][k])
-    g_lb = casadi.vertcat(g_lb,0)
+    g_lb = casadi.vertcat(g_lb,-x_max)
     g_ub = casadi.vertcat(g_ub,x_max)
 
     if k > 0 and k < n-1:
@@ -141,7 +139,10 @@ for k in range(n):
             dq.append((q[j][k+1]-q[j][k])/h)
             ddq.append((q[j][k+1]-2*q[j][k]+q[j][k-1])/pow(h,2))
 
-        # eqs from model_2 with n = 1
+        print(ddq[0])
+        print(m[0])
+        print(u[k])
+        print(alpha[k])
         eqs = [
             a[1]*casadi.cos(q[3][k]) + q[0][k] - q[1][k],
             a[1]*casadi.sin(q[3][k]) - q[2][k],
@@ -160,9 +161,7 @@ for k in range(n):
 f=h
 for k in range(n):
     f+=1000*pow(q[0][k],2)
-    for j in range(3*numer_of_links+1):
-        if j>0 and j%3 == 0:# absolute angles at j = 3,6,9,...
-            f+=1000*(q[j][k]-math.pi/2.0)**2
+    f+=1000*(q[3][k]-math.pi/2.0)**2# <--------------------- TODO: only the angles
     f+=u[k]**2
     if k < n-1:
         f += pow((u[k+1]-u[k])/h,2)
@@ -189,90 +188,35 @@ sol = sol['x']
 d = {}
 for k in range(len(x_init)):
     d[x[k]]=float(sol[k])
+t_opt = []
+x_0_opt = []
+theta_1_opt = []
+u_opt   = []
+for k in range(n):# TODO: clean up variable extraction
+    t_opt.append(k*d[h])
+    x_0_opt.append(d[q[0][k]])
+    theta_1_opt.append(d[q[3][k]])
+    u_opt.append(d[u[k]])
 
 print('h = ',d[h])
-
-t = []
-for k in range(n):
-    t.append(k*d[h])
-
-l = []
-for k in range(n):
-    l.append(d[u[k]])
-u = l
-
-l = []
-for k in range(n):
-    l.append(d[alpha[k]])
-alpha = l
-
-l = []
-for k in range(n):
-    l.append(d[beta[k]])
-beta = l
-
-x = []
-l = []
-for k in range(n):
-    l.append(d[q[0][k]])
-x.append(l)
-for j in range(3*numer_of_links+1):
-    j_=3*j+1
-    if j_ < 3*numer_of_links+1:
-        l = []
-        for k in range(n):
-            l.append(d[q[j][k]])
-    x.append(l)
-
-y = []
-l = []
-for k in range(n):
-    l.append(0)
-y.append(l)
-for j in range(3*numer_of_links+1):
-    j_=3*j+2
-    if j_ < 3*numer_of_links+1:
-        l = []
-        for k in range(n):
-            l.append(d[q[j][k]])
-    y.append(l)
-
-theta = []
-l = []
-for k in range(n):
-    l.append(0)
-theta.append(l)
-for j in range(3*numer_of_links+1):
-    j_=3*j+3
-    if j_ < 3*numer_of_links+1:
-        l = []
-        for k in range(n):
-            l.append(d[q[j][k]])
-    theta.append(l)
-
-for k in range(n):
-    print(k,
-    a[1]*casadi.cos(theta[1][k]) + x[0][k] - x[1][k],
-    a[1]*casadi.sin(theta[1][k]) - y[1][k])
 
 # visualization ----------------------------------------------------------------
 
 import matplotlib.pyplot as plt
 
-fig, ax = plt.subplots(numer_of_links+2, 1,figsize=(10,90/16.0), dpi=200)
+fig, ax = plt.subplots(3, 1,figsize=(10,90/16.0), dpi=200)
 
-ax[0].plot(t,x[0],'.-k')
+ax[0].plot(t_opt,x_0_opt,'.-k')
 ax[0].set(ylabel=r'$x$')
 ax[0].set_xticks([])
 
-for j in range(1,numer_of_links+1):
-    ax[j].plot(t,theta[j],'.-k')
-    ax[j].set(ylabel=r'$\theta$_'+str(j))
-    ax[j].set_xticks([])
+ax[1].plot(t_opt,theta_1_opt,'.-k')
+ax[1].set(ylabel=r'$\theta_1$')
+ax[1].set_xticks([])
 
-ax[-1].plot(t,u,'.-k')
-ax[-1].set(xlabel='t')
-ax[-1].set(ylabel=r'$u$')
+ax[2].plot(t_opt,u_opt,'.-k')
+ax[2].set(xlabel='t')
+ax[2].set(ylabel=r'$u$')
 
 plt.savefig('sim.png')
 
@@ -282,38 +226,31 @@ from matplotlib.patches import Rectangle
 import matplotlib.animation as manimation
 FFMpegWriter = manimation.writers['ffmpeg']
 writer = FFMpegWriter(fps=10)
-fig = plt.figure(figsize=(10,10), dpi=100)
+fig = plt.figure(figsize=(10,10), dpi=1000)
 with writer.saving(fig, "sim.gif", 200):
     for k in range(n):
         ax = plt.axes()
-        
-        plt.plot([x[0][k],x[1][k]],[y[0][k],y[1][k]], 'k')# TODO: make this general <------------- something wrong here
-
-        plt.plot([0,x_max],[0,0],'k')
-
+        ax.set_aspect('equal', adjustable='box')
+        x_0,y_0 = (x_0_opt[k],0)
+        x_1,y_1 = (x_0_opt[k]+a[1]*math.cos(theta_1_opt[k]),a[1]*math.sin(theta_1_opt[k]))
+        plt.plot([x_0,x_1],[y_0,y_1], 'k')# TODO: <--- these directly come out of solution
+        plt.plot([-x_max,x_max],[0,0],'k')
         r = 0.1
-        plt.plot([0,0],[-r,r],'k')
+        plt.plot([-x_max,-x_max],[-r,r],'k')
         plt.plot([x_max,x_max],[-r,r],'k')
-        rect = Rectangle((x[0][k]-r,-r),2*r,2*r,facecolor='black')
+        rect = Rectangle((x_0_opt[k]-r,-r),2*r,2*r,facecolor='black')
         ax.add_patch(rect)
-
-        for j in range(1,numer_of_links+1):
-            circ = plt.Circle((x[j][k],y[j][k]),r, color='k', fill=True)
-            ax.add_patch(circ)
-
-        l = 0
-        for j in range(1,numer_of_links+1):
-            l += a[j]
-
-        plt.xlim([-l,x_max+l])
-        plt.ylim([-l,+l])
+        circ = plt.Circle((x_1,y_1),r, color='k', fill=True)
+        ax.add_patch(circ)        
+        l = (x_max+a[1])
+        plt.xlim([-l,l])
+        plt.ylim([-l,l])
         plt.xticks([])
         plt.yticks([])
         ax.spines["top"].set_visible(False)
         ax.spines["bottom"].set_visible(False)
         ax.spines["left"].set_visible(False)
         ax.spines["right"].set_visible(False)
-        ax.set_aspect('equal', adjustable='box')
         fig.tight_layout()
         writer.grab_frame()
         plt.clf()
