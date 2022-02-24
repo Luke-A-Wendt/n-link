@@ -21,8 +21,8 @@ x_max = 1
 
 # time step constraints --------------------------------------------------------
 
-h_min = 0.001
-h_max = 1.0
+h_min = 0.01
+h_max = 0.1
 
 # variables --------------------------------------------------------------------
 
@@ -214,7 +214,6 @@ for k in range(n):
             g_lb = casadi.vertcat(g_lb,0,0)
             g_ub = casadi.vertcat(g_ub,casadi.inf,casadi.inf)       
 
-
         eqs = [
             a[1]*casadi.cos(q[3][k]) + q[0][k] - q[1][k],
             a[2]*casadi.cos(q[6][k]) + q[1][k] - q[4][k],
@@ -256,9 +255,9 @@ for k in range(n):
 
 # objective function ----------------------------------------------------------
 
-f=h
+f=0
 for k in range(n):
-    f+=u[k]**2
+    # f+=u[k]**2
     # f+=pow(q[0][k],2)# x_0
     # for j in range(numer_of_links):
     #     j_theta=3*j+3
