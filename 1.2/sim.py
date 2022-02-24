@@ -229,39 +229,36 @@ l = []
 for k in range(n):
     l.append(d[q[0][k]])
 x_opt.append(l)
-for j in range(3*numer_of_links+1):# TODO: only need up to num_links
-    j_=3*j+1
-    if j_ < 3*numer_of_links+1:
-        l = []
-        for k in range(n):
-            l.append(d[q[j_][k]])
-        x_opt.append(l)
+for j in range(numer_of_links):
+    j_x=3*j+1
+    l = []
+    for k in range(n):
+        l.append(d[q[j_x][k]])
+    x_opt.append(l)
 
 y_opt = []
 l = []
 for k in range(n):
     l.append(0)
 y_opt.append(l)
-for j in range(3*numer_of_links+1):
-    j_=3*j+2
-    if j_ < 3*numer_of_links+1:
-        l = []
-        for k in range(n):
-            l.append(d[q[j_][k]])
-        y_opt.append(l)
+for j in range(numer_of_links):
+    j_y=3*j+2
+    l = []
+    for k in range(n):
+        l.append(d[q[j_y][k]])
+    y_opt.append(l)
 
 theta_opt = []
 l = []
 for k in range(n):
     l.append(0)
 theta_opt.append(l)
-for j in range(3*numer_of_links+1):
-    j_=3*j+3
-    if j_ < 3*numer_of_links+1:
-        l = []
-        for k in range(n):
-            l.append(d[q[j_][k]])
-        theta_opt.append(l)
+for j in range(numer_of_links):
+    j_theta=3*j+3
+    l = []
+    for k in range(n):
+        l.append(d[q[j_theta][k]])
+    theta_opt.append(l)
 
 print('h = ',d[h])
 
@@ -293,8 +290,6 @@ with writer.saving(fig, "sim.gif", 100):
     for k in range(n):
         ax = plt.axes()
         ax.set_aspect('equal', adjustable='box')
-        x_0,y_0 = (x_opt[0][k],y_opt[0][k])
-        x_1,y_1 = (x_opt[1][k],y_opt[1][k])
         for j in range(numer_of_links):        
             plt.plot([x_opt[j][k],x_opt[j+1][k]],[y_opt[j][k],y_opt[j+1][k]],'k')
         plt.plot([-x_max,x_max],[0,0],'k')
