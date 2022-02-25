@@ -1,0 +1,1 @@
+gifsicle  up.gif  down.gif  > loop.gif 
