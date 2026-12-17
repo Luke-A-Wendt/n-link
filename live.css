@@ -13,7 +13,7 @@ body:has(.console) .top,.console{max-width:1160px}
 #arena .rigHead{padding:1rem 1.3rem .35rem;gap:.5rem}
 #arena .rigHead{flex-wrap:wrap}
 #arena .live-status{margin-left:auto;padding:0 .72rem 0 .4rem;min-width:0}
-#arena .rigHead .live-switches{gap:clamp(1rem,2vw,1.65rem);flex-wrap:wrap}
+#arena .rigHead .live-switches{gap:clamp(1rem,2vw,1.65rem);flex-wrap:nowrap}
 #arena .live-switches label{
   display:inline-flex;align-items:center;gap:.5rem;min-height:2.65rem;
   font-size:.9rem;font-weight:600;white-space:nowrap;user-select:none;color:#ebebeb

@@ -12,6 +12,13 @@ let poses=0,cropped=0;
 for(let n=1;n<=7;n++)for(const length of [.7,1,1.3]){
   const rail=2.1+.45*n,force=22*n+5;
   const model=rig({live:true,links:n,rail,force,length,target:0,targetLength:length});
+  assert(!model.background.includes('stroke-dasharray'));
+  assert(model.background.includes('>Goal</text>'));
+  assert(model.background.includes('r="5" fill="#fff"'));
+  for(const pos of [-rail,0,rail]){
+    const a=+model.points([pos,...Array(n).fill(0)],length)[0][0].toFixed(2);
+    assert(model.background.includes('points="'+a+',236 '+a+',243"'));
+  }
   const origin=model.points([0,...Array(n).fill(0)],length)[0];
   assert.deepEqual(origin,[420,206]);
   for(const cart of [-rail,0,rail])for(let i=0;i<64;i++){

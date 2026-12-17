@@ -8,8 +8,8 @@
   <div class="rigHead">
    <div class="live-switches" role="group" aria-label="Live controls">
     <label><input type="checkbox" role="switch" id="noiseSwitch" checked autocomplete="off">Noise</label>
-    <label><input type="checkbox" role="switch" id="pathSwitch" checked autocomplete="off">Path</label>
     <label title="Estimate velocities from positions and angles. Switch off to use direct velocity sensors."><input type="checkbox" role="switch" id="observerSwitch" aria-describedby="observerHelp" checked autocomplete="off">Observer</label>
+    <label><input type="checkbox" role="switch" id="pathSwitch" checked autocomplete="off">Path</label>
    </div>
    <div class="live-status"><span id="statusLamp"></span><b id="mode" role="status">Starting</b></div>
    <div class="run-tools">

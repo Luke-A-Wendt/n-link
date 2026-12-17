@@ -171,7 +171,9 @@ async function run(){
     assert.equal(el('useIpopt').hidden,false);
     for(const key of ['gpuQPs','gpuIterations','gpuCopies','total'])assert.equal(txt(key),'0');
     assert.match(el('pose').innerHTML,/tipMetal/);
-    for(const id of ['noiseSwitch','pathSwitch','observerSwitch']){
+    const switches=['noiseSwitch','observerSwitch','pathSwitch'];
+    assert.deepEqual(walk(el('noiseSwitch').parentNode.parentNode).filter(e=>e.role==='switch').map(e=>e.id),switches);
+    for(const id of switches){
       assert(walk(el('arena')).includes(el(id)));
       assert.equal(el(id).role,'switch');
       assert(el(id).checked);

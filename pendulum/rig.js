@@ -19,17 +19,15 @@ export function rig(c){
   const end=x(c.target),spacing=unit*(c.targetLength??1),T=mid-spacing*n;
   const scale=unit<60?2:1;
   let background=c.live?defs:defs+'<rect width="840" height="412" fill="url(#dots)"/>';
-  background+=line([[end,mid],[end,T]],'#a0a0a0',1.75,'stroke-dasharray="5 6"');
-  if(!c.live)for(let j=1;j<=n;j++)background+=dot(end,mid-j*spacing,j===n?13:5,'#0a0a0a','#a0a0a0',1.5);
-  if(c.live)background+=line([[end-8,T],[end+8,T]],'#bbb',1.6)+line([[end,T-8],[end,T+8]],'#bbb',1.6);
-  background+=dot(end,T,3,'#bbb')+label(end+(end<604?22:-22),f(T+5),'Upright',end<604?'start':'end');
+  if(!c.live)for(let j=1;j<n;j++)background+=dot(end,mid-j*spacing,5,'#0a0a0a','#a0a0a0',1.5);
+  background+=dot(end,T,5,'#fff')+label(end+(end<604?22:-22),f(T+5),'Goal',end<604?'start':'end');
   background+=line([[rail-35,mid+25],[right+35,mid+25]],'#0a0a0a',11)+line([[rail-35,mid+23],[right+35,mid+23]],'#bbb',3)+line([[rail-35,mid+29],[right+35,mid+29]],'#666',1);
-  for(const a of [rail,right])background+=line([[a,mid-13],[a,mid+17]],'#ddd',2,'stroke-dasharray="3 5"')+line([[a,mid+30],[a,mid+37]],'#bbb',2);
   if(!c.live)background+=label(rail-3,mid+56,'−'+c.rail+' m','end')+label(right+3,mid+56,'+'+c.rail+' m','start')+label(420,mid+56,'0');
-  for(let j=0;j<=c.rail*4;j++)for(const sign of [-1,1]){
+  for(let j=1;j<c.rail*4;j++)for(const sign of [-1,1]){
     const a=x(sign*j/4);
     background+=line([[a,mid+30],[a,mid+(j%4?33:37)]],'#555',1.25);
   }
+  for(const a of [rail,x(0),right])background+=line([[a,mid+30],[a,mid+37]],'#bbb',2);
   if(!c.live)background+=line([[30,383],[30+unit*scale,383]],'#a0a0a0',1.5)+label(30,371,scale+' m','start');
   if(!c.live)for(const a of [30,30+unit*scale])background+=line([[a,379],[a,387]],'#a0a0a0',1.5);
   function chain(z,l,ghost=false){
