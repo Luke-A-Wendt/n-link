@@ -32,9 +32,17 @@ body:has(.console) .top,.console{max-width:1160px}
   #arena .live-switches input{appearance:auto;width:1.2rem}
   #arena .live-switches input::before{display:none}
 }
-@media(max-width:720px){
+@media(max-width:780px){
   #arena .live-switches{flex-basis:100%}
   #arena .live-status{margin-left:0;padding-right:0}
+}
+@media(max-width:520px){
+  #arena .rigHead .live-switches{justify-content:space-between;gap:.25rem}
+  #arena .live-switches label{font-size:.875rem;gap:.36rem}
+  #arena .live-switches input{width:2rem;height:1.21rem;padding-inline:.13rem}
+}
+@media(max-width:340px){
+  #arena .live-switches label{flex-direction:column;gap:.18rem;flex:1}
 }
 #arena #mode{font:400 .92rem/1.35 var(--mono);color:#e8e8e8;letter-spacing:-.02em}
 #arena #statusLamp{flex-shrink:0;height:.48rem;width:.48rem;box-shadow:0 0 0 4px #ffffff12}
@@ -149,7 +157,7 @@ body:has(.console) .top,.console{max-width:1160px}
   #arena #mode{font-size:.79rem}
   #arena .run-tools button{padding:.4rem .6rem;min-height:2.4rem}
   #arena #stage{aspect-ratio:1.28;max-height:49svh;margin:.45rem auto .8rem}
-  #arena #stage text{font-size:21px}
+  #arena #stage text{font-size:18px}
   #config .quick{gap:.72rem}
   #config .quick button{width:100%;min-height:2.5rem}
   #config .keys{gap:1.16rem}

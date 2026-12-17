@@ -7,8 +7,8 @@ import {rig} from '../../pendulum/rig.js';
 const markup=readFileSync(new URL('../always.inc',import.meta.url),'utf8');
 const viewport=markup.match(/<svg id="stage"[^>]*viewBox="([^"]+)"/)[1];
 assert.equal(viewport,'0 0 840 412');
-const widths=[280,320,390,530,699,700,701,1024,1440];
-let poses=0;
+const widths=[280,320,390,440,530,609,610,1024,1440];
+let poses=0,cropped=0;
 for(let n=1;n<=7;n++)for(const length of [.7,1,1.3]){
   const rail=2.1+.45*n,force=22*n+5;
   const model=rig({live:true,links:n,rail,force,length,target:0,targetLength:length});
@@ -18,10 +18,14 @@ for(let n=1;n<=7;n++)for(const length of [.7,1,1.3]){
     const state=[cart,...Array(n).fill(i*Math.PI/32)];
     const points=model.points(state,length);
     for(const width of widths){
-      const frame=model.frame(points,width);
-      assert.equal(frame,viewport);
+      const frame=model.frame(width);
+      if(width>=610)assert.equal(frame,viewport);
       const [left,,span]=frame.split(' ').map(Number);
       assert.equal((origin[0]-left)*width/span,width/2);
+      if(width<=440)assert(840/span>=1.4);
+      assert(points[0][0]-38>=left&&points[0][0]+38<=left+span);
+      if(width<=440&&points.some(([a])=>a<left||a>left+span))cropped++;
+      if(!cart)assert(points.every(([a])=>a>=left&&a<=left+span));
     }
     // The glow around the tip has radius 18. The link endpoints bound
     // each intervening segment. Horizontal force glyphs extend by 153.
@@ -32,4 +36,5 @@ for(let n=1;n<=7;n++)for(const length of [.7,1,1.3]){
     poses++;
   }
 }
-console.log('Fixed centered viewport verified for',poses,'poses at',widths.length,'screen widths.');
+assert(cropped>0);
+console.log('Centered mobile and desktop frames verified for',poses,'poses at',widths.length,'widths.');

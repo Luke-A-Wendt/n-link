@@ -24,7 +24,7 @@ export function noiseMixer(container,c,levels,onChange=()=>{}){
   const count=node('span','mix-count');
   insert(top,modes,count);
   const h=c.dt??.1;
-  const intro=node('p','mix-info','At 1×, every '+fmt(h*1000)+' ms, state σ is the listed value × '+Number(Math.sqrt(h).toPrecision(4))+' (√Δt). Sensor and motor σ apply per sample.');
+  const intro=node('p','mix-info');
   const message=node('div','mix-error');
   message.hidden=true;
   message.setAttribute('role','status');
@@ -59,14 +59,18 @@ export function noiseMixer(container,c,levels,onChange=()=>{}){
     refresh();onChange(on);
   }
   function updateCounters(){
-    const n=controls.reduce((sum,ch)=>sum+(ch.read()>0?1:0),0);
-    count.textContent=n+' / '+controls.length+' active';
+    const used=controls.filter(ch=>!ch.bypassed());
+    const n=used.filter(ch=>ch.read()>0).length;
+    count.textContent=n+' / '+used.length+' active';
+    intro.textContent='State σ is multiplied by '+Number(Math.sqrt(h).toPrecision(4))+' (√Δt) each '+fmt(h*1000)+' ms. Sensor and motor σ apply per sample.'+
+      (levels.observer?' Velocity sensors are off while Observer is on. Their settings are saved.':'');
     for(const {factor,button} of presets){
       const match=controls.every(ch=>ch.read()===ch.preset(factor));
       button.setAttribute('aria-pressed',String(match&&(n>0||!factor)));
     }
   }
   function channel(key,index,axis,unit,max,scale=1){
+    const bypassed=()=>key==='sensor'&&index>=d&&levels.observer;
     const read=()=>key==='input'?levels.input:levels[key][index];
     // Snapshot the shared preset, retaining the original
     // floating-point values so switching off and back on is lossless.
@@ -84,6 +88,7 @@ export function noiseMixer(container,c,levels,onChange=()=>{}){
     const knee=Math.min(max*1e-7,(original>0?original*scale:max*1e-7)*.25);
     const logMax=Math.log1p(max/knee);
     const sync=(editing=false)=>{
+      input.disabled=slider.disabled=!!bypassed();
       const value=read()*scale;
       if(!editing)input.value=fmt(value);
       const step=Math.round(ticks*Math.log1p(value/knee)/logMax);
@@ -123,7 +128,7 @@ export function noiseMixer(container,c,levels,onChange=()=>{}){
       if(e.key==='Enter'){e.preventDefault();input.blur();}
     };
     insert(box,input,slider);
-    controls.push({read,write,preset,sync});
+    controls.push({read,write,preset,sync,bypassed});
     return box;
   }
   function name(title,unit){

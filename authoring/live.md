@@ -1,4 +1,6 @@
-Open [five links](../index.html?links=5&seed=1024) and watch the dashed forecast. Drag a joint and release it midway through a swing. The line changes when the next observation arrives. The solid trail records where the real tip has been. The camera stays centered on $p=0$, even when the cart moves all the way to a stop.
+Open [five links](../index.html?links=5&seed=1024) and watch the dashed forecast. Drag a joint and release it midway through a swing. The line changes when the next observation arrives. The solid trail records where the real tip has been. The camera stays centered on $p=0$. On phones the view fits the cart at both stops and the full vertical chain. A horizontal swing at the edge can extend outside the frame.
+
+The [velocity observer](live.html#velocity-observer) reconstructs the rates from positions, angles and the known input history. Turn it off for direct velocity readings.
 
 ## One objective for every state
 
@@ -190,18 +192,27 @@ A nonzero **state** deviation on position or angle deliberately injects a positi
 
 ## How often does the chain reach upright?
 
-Each trial starts hanging with the same nonzero noise amplitudes, estimator enabled and no pushes. For 20 simulated seconds measure the **physical** state after every command. A sample counts when every link is within $2^\circ$ of upright, regardless of cart speed. A reach takes one sample. A two-second hold needs 20 consecutive samples. Time inside the band can include several separate visits.
+Each trial starts hanging with the same nonzero noise amplitudes, position filtering and model adaptation enabled, and no pushes. For 20 simulated seconds measure the **physical** state after every command. A sample counts when every link is within $2^\circ$ of upright, regardless of cart speed. A reach takes one sample. A two-second hold needs 20 consecutive samples. Time inside the band can include several separate visits.
 
-| Links | Reached | Held 2 s | Held 5 s | Mean time inside |
-|--:|--:|--:|--:|--:|
-| 1 | 5/5 | 5/5 | 5/5 | 15.36 s |
-| 2 | 5/5 | 5/5 | 5/5 | 15.38 s |
-| 3 | 5/5 | 5/5 | 5/5 | 14.92 s |
-| 4 | 5/5 | 5/5 | 5/5 | 12.48 s |
-| 5 | 3/5 | 2/5 | 0/5 | 4.50 s |
-| 6 | 0/5 | 0/5 | 0/5 | 0.00 s |
-| 7 | 0/5 | 0/5 | 0/5 | 0.00 s |
+Each mode was tested on the same five seeds. The table counts successful trials and reports the mean time inside the band over the full 20 seconds.
 
-The longest uninterrupted four-link holds ranged from 9.8 to 15.0 s. With five links the best was 2.6 s. A single motor must influence increasingly many angles through coupled dynamics. More links give more ways to miss the alignment, and the objective is nonconvex. The controller can get stuck in a poor swing. A longer trial or a different seed may give different results.
+| Links | Observer | Reached | Held 2 s | Held 5 s | Mean inside |
+|--:|:--|--:|--:|--:|--:|
+| 1 | On | 5/5 | 5/5 | 5/5 | 15.34 s |
+| 1 | Off | 5/5 | 5/5 | 5/5 | 15.36 s |
+| 2 | On | 5/5 | 5/5 | 5/5 | 15.38 s |
+| 2 | Off | 5/5 | 5/5 | 5/5 | 15.38 s |
+| 3 | On | 5/5 | 5/5 | 5/5 | 14.94 s |
+| 3 | Off | 5/5 | 5/5 | 5/5 | 14.92 s |
+| 4 | On | 5/5 | 5/5 | 5/5 | 12.70 s |
+| 4 | Off | 5/5 | 5/5 | 4/5 | 8.90 s |
+| 5 | On | 4/5 | 0/5 | 0/5 | 4.28 s |
+| 5 | Off | 4/5 | 2/5 | 0/5 | 5.12 s |
+| 6 | On | 0/5 | 0/5 | 0/5 | 0.00 s |
+| 6 | Off | 0/5 | 0/5 | 0/5 | 0.00 s |
+| 7 | On | 0/5 | 0/5 | 0/5 | 0.00 s |
+| 7 | Off | 0/5 | 0/5 | 0/5 | 0.00 s |
 
-Run the [trial script](../authoring/tests/profile.mjs) from the site root with **node authoring/tests/profile.mjs 5** to repeat seeds 1024–1028. The table isolates local nonlinear MPC in Node without worker corrections or timing variation. Add **--ipopt** to wait for every Ipopt correction. The [paired impulse test](../authoring/tests/swing.mjs) repeats the same history and changes the sign of one impulse. It checks that the next forecast and applied forces diverge. For the live implementation see the [optimizer](../pendulum/swing.js) and the [measurement and control loop](../pendulum/continuous.js).
+Four links held for at least five seconds in all five observer trials and four direct-sensor trials. With five links, both modes reached the band four times in five trials. The best consecutive hold was 1.9 s with the observer and 2.8 s with direct sensors. One actuator has to coordinate more modes as the chain grows. Position-only estimation also needs time to detect unexpected velocity changes. These small samples describe closed-loop behavior and do not establish that one measurement choice is generally superior.
+
+Run the [trial script](../authoring/tests/profile.mjs) from the site root with **node authoring/tests/profile.mjs 5 --observer** for the live default. Omit **--observer** for direct sensors. Both runs use seeds 1024–1028 and local nonlinear MPC in Node, with no worker corrections or timing variation. Add **--ipopt** to wait for every Ipopt correction. The [paired impulse test](../authoring/tests/swing.mjs) checks whether changing the sign of one impulse changes the subsequent controller decisions. See the [optimizer](../pendulum/swing.js) and the [measurement and control loop](../pendulum/continuous.js) for the implementation.

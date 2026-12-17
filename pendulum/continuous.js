@@ -24,7 +24,7 @@ export function configuration(n,rate=10){
  const c={...defaults,links:n,plant,d,size:2*d,dt,N,seconds:N*dt,samples:N+1,
    initial:[0,...Array(n).fill(-Math.PI/2),...Array(d).fill(0)],
    rail:2.1+.45*n,speed:3+.75*n,spin:6+.95*n,force:22*n+5,slew:130*n,tolerance:.0005};
- return {c,levels:noiseProfile(c),plant:{massScale:c.mass,lengthScale:c.length,drag:c.drag},
+ return {c,levels:{...noiseProfile(c),observer:false},plant:{massScale:c.mass,lengthScale:c.length,drag:c.drag},
          lookahead:0,iterations:64};
 }
 export function continuous(settings,solve,{onReport=()=>{},now=()=>performance.now(),wall=true,initial='down'}={}){
@@ -36,7 +36,7 @@ export function continuous(settings,solve,{onReport=()=>{},now=()=>performance.n
  let x=(initial==='up'?target:c.initial).slice();
  let actual,bodyKey,estimated=c.plant,last=null,previousForce=0,degraded=0,ready=null;
  let generation=0,interval=null,job=null;
- const r={x,estimate:x.slice(),measurement:x.slice(),parameters:[1,1,0],force:0,request:0,tick:0,plans:0,
+ const r={x,estimate:x.slice(),measurement:x.slice(0,levels.observer?d:2*d),observer:levels.observer,parameters:[1,1,0],force:0,request:0,tick:0,plans:0,
   mode:'Swing-up',solves:0,accepted:0,misses:0,failures:0,late:0,contacts:0,attempts:0,held:0,
   impacts:0,gpuSolves:0,gpuIterations:0,gpuReadbacks:0,idleTicks:0,saturation:0,overLimit:0,solver:null,H:22,backend:'Starting',forecast:null,series:[],timings:[]};
  filter.reset(x);
@@ -112,10 +112,20 @@ export function continuous(settings,solve,{onReport=()=>{},now=()=>performance.n
    cancel(true);
    const start=now();
    if(last){
-     const measurement=x.map((v,j)=>v+sense()*levels.sensor[j]);
+     r.observer=levels.observer;
+     const m=r.observer?d:2*d;
+     const measurement=x.slice(0,m).map((v,j)=>v+sense()*levels.sensor[j]);
+     // Keep the same future position-noise sequence in both modes.
+     for(let j=m;j<2*d;j++)sense();
      const obs=filter.observe(measurement,last.force,{...levels,process:last.process},last.events);
-     r.measurement=measurement;r.estimate=obs.estimate;r.parameters=obs.parameters||[1,1,0];estimated=obs.model||c.plant;
+     r.measurement=measurement;
+     const q=(levels.filter?obs.estimate:measurement).slice(0,d);
+     const rates=(r.observer?obs.estimate:measurement).slice(d);
+     r.estimate=q.concat(rates);
+     r.parameters=obs.parameters;estimated=obs.model;
      const sample=r.series.at(-1);
+     // Simulation truth enters only these diagnostics, never the filter.
+     sample.rates=rates;sample.rateError=rates.map((v,j)=>v-x[d+j]);sample.observer=r.observer;
      sample.measured=diff(measurement,x).slice(1,d).map(v=>v/rad);
      sample.estimated=diff(r.estimate,x).slice(1,d).map(v=>v/rad);
      r.sensorError=rms(diff(measurement,x).slice(1,d))/rad;r.estError=rms(diff(r.estimate,x).slice(1,d))/rad;

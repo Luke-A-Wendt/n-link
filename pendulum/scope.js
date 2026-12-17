@@ -54,6 +54,13 @@ function frame(c,r,view,link){
     panels.push(signal('Sensor error','°',secondary,rows,s=>value(s.measured),{positive:!link}),
       signal('Estimate error','°',primary,rows,s=>value(s.estimated),{positive:!link}));
     note=(link?linkName+' · Signed angle error.':'RMS angle error over all links.')+' Both use the simulated angles as ground truth and the same vertical scale.';
+  }else if(view===4){
+    const unit=link?'rad/s':'m/s',source=link?linkName:'Cart';
+    const rates=signal('MPC velocity',unit,primary,rows,s=>s.rates?.[link]);
+    rates.truth=signal('True velocity',unit,secondary,rows,s=>s.rates?.[link]-s.rateError?.[link]).pts;
+    panels.push(rates,signal('Signed error',unit,primary,rows,s=>s.rateError?.[link]));
+    note=source+' · '+(r.observer?'Position observer':'Direct sensors')+
+      '. Solid shows the velocity used by MPC. Dashed shows simulation truth. Error is MPC minus truth at the same sample.';
   }else{
     const ms=period*1000;
     panels.push(signal('Replan time','ms',barInk,times,'ms',{positive:true,bound:ms,bars:true}),
@@ -61,8 +68,8 @@ function frame(c,r,view,link){
     note='Dashed line at '+num(ms)+' ms. White bars with a dot mark missed deadlines or errors. Gaps mean no report for that control interval.';
   }
   for(const p of panels){
-    const peak=p.pts.reduce((a,v)=>Math.max(a,Math.abs(v.v)),0);
-    const low=p.bars?1:p.unit==='°'?(view===2?1e-9:.01):.01;
+    const peak=p.pts.concat(p.truth||[]).reduce((a,v)=>Math.max(a,Math.abs(v.v)),0);
+    const low=p.bars?1:view===4||view===2?1e-9:.01;
     const bound=p.bound||0;
     const nearLimit=view!==1||peak>.6*bound;
     p.top=top(Math.max(low,peak*1.05,nearLimit?bound*1.12:0));
@@ -120,6 +127,10 @@ function graphic(p,f,width){
       prev=a;
     }
     s+=path(line,p.color,p.step?1.8:2.25,'stroke-linejoin="round" stroke-linecap="round"');
+    if(p.truth?.length){
+      const curve=p.truth.map((a,i)=>(i?'L':'M')+x(a.k)+' '+y(a.v)).join('');
+      s+=path(curve,'#999',1.6,'stroke-dasharray="4 4"');
+    }
     s+='<circle cx="'+x(prev.k)+'" cy="'+y(prev.v)+'" r="4" fill="'+p.color+'" stroke="#080808" stroke-width="1.4"/>';
   }
   if(!points.length)s+=label((X+left)/2,zero-12,'Waiting for samples');
@@ -153,7 +164,7 @@ export function scope(container){
     const b=element('button','',title);b.type='button';b.setAttribute('aria-label',aria);
     b.onclick=()=>{if(disposed)return;action();draw();};group.append(b);return b;
   }
-  const tabs=['Tracking','Cart','Sensors','Solver'].map((name,i)=>button(group,name,()=>view=i));
+  const tabs=['Tracking','Cart','Sensors','Solver','Rates'].map((name,i)=>button(group,name,()=>view=i));
   const choose=[];
   function draw(){
     if(disposed||!r)return;
@@ -161,7 +172,10 @@ export function scope(container){
       lastCount=c.links;link=0;choose.length=0;links.replaceChildren();
       for(let i=0;i<=c.links;i++)choose.push(button(links,i?String(i):'All links',()=>link=i,i?'Link '+i:'All links'));
     }
-    links.hidden=(c.links===1||view===1||view===3);
+    links.hidden=view!==4&&(c.links===1||view===1||view===3);
+    choose[0].textContent=view===4?'Cart':'All links';
+    choose[0].setAttribute('aria-label',choose[0].textContent);
+    links.setAttribute('aria-label',view===4?'Select cart or link':'Select link');
     tabs.forEach((b,i)=>b.setAttribute('aria-pressed',String(view===i)));
     choose.forEach((b,i)=>b.setAttribute('aria-pressed',String(link===i)));
     const f=frame(c,r,view,link);

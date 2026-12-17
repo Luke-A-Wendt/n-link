@@ -1,5 +1,5 @@
 // Reproducible disturbance study. Run from the site root with
-// node authoring/tests/profile.mjs [count=5] [links=1,2,3,4,5,6,7] [--ipopt] [--factor=1]
+// node authoring/tests/profile.mjs [count=5] [links=1,2,3,4,5,6,7] [--observer] [--ipopt] [--factor=1]
 // The default is the local nonlinear MPC controller. With --ipopt, await a real
 // Ipopt replan on each MPC update. Neither configuration times the GPU.
 import assert from 'node:assert/strict';
@@ -11,6 +11,7 @@ const args=process.argv.slice(2).filter(k=>!k.startsWith('--'));
 const count=Number(args[0]||5),chains=(args[1]||'1,2,3,4,5,6,7').split(',').map(Number);
 assert(Number.isSafeInteger(count)&&count>0);
 const ipopt=process.argv.includes('--ipopt');
+const observer=process.argv.includes('--observer');
 const solve=ipopt?(await import('./engine.mjs')).solve:Object.assign(()=>assert.fail('Unexpected QP'),{available:()=>false});
 const factor=Number(process.argv.find(a=>a.startsWith('--factor='))?.slice(9)??1);
 assert(Number.isFinite(factor)&&factor>=0);
@@ -18,7 +19,7 @@ const firstSeed=1024;
 const horizon=20;
 const round=v=>+v.toFixed(3);
 let shared;
-console.log(JSON.stringify({engine:ipopt?'Ipopt':'iLQR',firstSeed,count,horizon,factor}));
+console.log(JSON.stringify({engine:ipopt?'Ipopt':'iLQR',firstSeed,count,horizon,factor,observer}));
 
 function scales(o){
   const {levels,c}=o;
@@ -61,6 +62,7 @@ async function run(o,initial){
 }
 for(const n of chains){
   const o=configuration(n);
+  o.levels.observer=observer;
   if(ipopt)o.c.engine='cpu';
   scales(o);
   // Scale stochastic amplitudes, leaving the physical model unchanged.

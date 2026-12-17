@@ -75,9 +75,14 @@ export function rig(c){
     }
     return s;
   }
-  // Fixed for every pose and viewport. The SVG scales uniformly around
-  // x=420, preserving the physical origin in the center of the display.
-  function frame(){return '0 0 840 412';}
+  // Keep the full cart at both stops. On phones, spend the surrounding
+  // margin on magnification, letting outstretched links cross the edges.
+  // No part of this transform depends on the current pose.
+  function frame(width){
+    const crop=c.live&&width>0?Math.max(0,Math.min(1,(610-width)/170)):0;
+    const half=Math.ceil(Math.max(c.rail*unit+42,420-156*crop));
+    return (420-half)+' 0 '+(2*half)+' 412';
+  }
   return {background,tip,pose,routes,points,frame};
 }
 export function featured(c,plan){

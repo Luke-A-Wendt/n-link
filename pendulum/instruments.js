@@ -26,13 +26,24 @@ export function instruments(c){
   reset();
 
   function observe(measurement,force,levels,events=[]){
-    const {sensor,process,input=0,filter=c.filter!==false}=levels;
-    if(!vector(measurement,nx)||!Number.isFinite(force))throw RangeError('Nonfinite sensor or force reading.');
+    const {sensor,process,input=0,filter=c.filter!==false,observer=false}=levels;
+    // The observation matrix selects the leading m coordinates. In
+    // position-only mode even a contact fallback has no velocity readout.
+    const m=observer?links+1:nx;
+    if(!vector(measurement,m)||!Number.isFinite(force))throw RangeError('Invalid measurement dimension or nonfinite reading.');
     if(!vector(sensor,nx)||!vector(process,nx)||sensor.some(x=>x<0)||process.some(x=>x<0)||!Number.isFinite(input)||input<0)
       throw RangeError('Provide one finite nonnegative standard deviation per instrument and per state.');
     if(events.some(e=>!Number.isFinite(e.at)||e.at<0||e.at>dt+1e-10))throw RangeError('Impulse outside the measurement interval.');
     if(events.length>1)events=events.slice().sort((a,b)=>a.at-b.at);
-    const y=Array.from(measurement),R=Array.from(sensor,v=>v*v), Q=Array.from(process,v=>dt*v*v+1e-16);
+    const y=Array.from(measurement),R=Array.from(sensor.slice(0,m),v=>v*v), Q=Array.from(process,v=>dt*v*v+1e-16);
+    // Freezing parameter adaptation is independent of estimating rates.
+    if(!filter||!filtering){
+      parameters=[1,1,0];model=make(parameters);
+      for(let j=nx;j<n;j++){
+        for(let i=0;i<n;i++)P[i*n+j]=P[j*n+i]=0;
+        if(filter)P[j*(n+1)]=prior[j-nx]**2;
+      }
+    }
     // For a retuned sensor, its variance applies at this measurement. Input
     // uncertainty has already been resolved by the applied force readback.
     const transition=(plant,x)=>{
@@ -55,13 +66,19 @@ export function instruments(c){
     // The instant of wall impact is nonsmooth. Re-anchor the estimate to the
     // instruments for that sample. Never modify the physical trajectory.
     function anchor(reason){
-      reset(y,filter?parameters:[1,1,0]);
-      for(let i=0;i<nx;i++)P[i*(n+1)]=R[i];
+      const state=y.slice();
+      for(let i=m;i<nx;i++)state.push(Number.isFinite(next[i])?next[i]:estimate[i]);
+      reset(state,filter?parameters:[1,1,0]);
+      for(let i=0;i<m;i++)P[i*(n+1)]=R[i];
+      // A collision breaks the smooth tangent. Retain propagated rates
+      // and reopen uncertainty for correction by the next position packet.
+      for(let i=m;i<nx;i++)P[i*(n+1)]=.05**2+2*R[i-m]/(dt*dt)+Q[i];
       filtering=filter;
       return {estimate:estimate.slice(),parameters:parameters.slice(),model,innovation,contacts,refreshed:false,filtered:false,reason};
     }
-    if(!filter)return anchor('raw');
-    if(!filtering)return anchor('enabled');
+    if(!filter&&!observer)return anchor('raw');
+    if(!filtering&&filter&&!observer)return anchor('enabled');
+    filtering=filter;
     if(contacts)return anchor('contact');
     if(!next.every(Number.isFinite))return anchor('prediction');
 
@@ -80,6 +97,11 @@ export function instruments(c){
       }
     }
     for(let j=0;j<3;j++){
+      if(!filter){
+        for(let i=0;i<nx;i++)A[i][nx+j]=0;
+        const identity=new Float64Array(n);identity[nx+j]=1;A.push(identity);
+        continue;
+      }
       // Avoid changing the chosen RK4 substep count when changing a parameter
       // very slightly. When possible perturb length upwards and drag downwards.
       const trial=parameters.slice(),eps=j===2&&trial[j]>=1e-5?-1e-5:1e-5;
@@ -105,7 +127,7 @@ export function instruments(c){
     // at the PREVIOUS tick and propagate it through the augmented Jacobian.
     const refreshed=innovation.some((r,i)=>r*r>49*(P[i*(n+1)]+R[i]));
     if(refreshed){
-      for(let k=0;k<3;k++){
+      for(let k=0;filter&&k<3;k++){
         const variance=4*prior[k]**2;
         for(let i=0;i<n;i++)for(let j=0;j<=i;j++){
           const v=P[i*n+j]+variance*A[i][nx+k]*A[j][nx+k];
@@ -114,14 +136,14 @@ export function instruments(c){
       }
       // Unmodelled impulses or very large changes can still be inconsistent
       // with the relaxed prediction. Reopen those state channels individually.
-      for(let i=0;i<nx;i++){
+      for(let i=0;i<m;i++){
         const d=i*(n+1);
         if(innovation[i]**2>49*(P[d]+R[i]))P[d]+=innovation[i]**2/4;
       }
     }
 
     const xi=next.concat(parameters);
-    for(let k=0;k<nx;k++){
+    for(let k=0;k<m;k++){
       const s=P[k*n+k]+R[k],delta=y[k]-xi[k];
       if(!(s>0&&Number.isFinite(s)))return anchor('covariance');
       for(let i=0;i<n;i++){
@@ -143,7 +165,7 @@ export function instruments(c){
     parameters=xi.slice(nx).map(bounded);
     // Consistency guard on the estimate only. Zero variance is an exact
     // readout and the use of raw data below avoids last-bit roundoff.
-    estimate=xi.slice(0,nx).map((v,i)=>R[i]?clamp(v,y[i]-6*sensor[i],y[i]+6*sensor[i]):y[i]);
+    estimate=xi.slice(0,nx).map((v,i)=>i>=m?v:R[i]?clamp(v,y[i]-6*sensor[i],y[i]+6*sensor[i]):y[i]);
     model=make(parameters);
     return {estimate:estimate.slice(),parameters:parameters.slice(),model,innovation,contacts,refreshed,filtered:true};
   }

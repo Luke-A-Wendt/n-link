@@ -171,11 +171,17 @@ async function run(){
     assert.equal(el('useIpopt').hidden,false);
     for(const key of ['gpuQPs','gpuIterations','gpuCopies','total'])assert.equal(txt(key),'0');
     assert.match(el('pose').innerHTML,/tipMetal/);
-    for(const id of ['noiseSwitch','pathSwitch']){
+    for(const id of ['noiseSwitch','pathSwitch','observerSwitch']){
       assert(walk(el('arena')).includes(el(id)));
       assert.equal(el(id).role,'switch');
       assert(el(id).checked);
     }
+    const velocityInputs=()=>group('noise','mix-number').filter(input=>input.disabled);
+    assert.equal(velocityInputs().length,3);
+    assert.equal(txt('velocitySource'),'Position observer');
+    set('observerSwitch',false,'onchange');
+    await until(()=>txt('velocitySource')==='Direct sensors','direct readback');
+    assert.equal(velocityInputs().length,0);
     const updates=+txt('returns');
     set('pathSwitch',false,'onchange');
     assert.equal(el('path').innerHTML,'');
@@ -189,6 +195,9 @@ async function run(){
     assert.match(el('path').innerHTML,/stroke-dasharray/);
     press('pause');assert.equal(txt('mode'),'Paused');
     const time=txt('clock');
+    set('observerSwitch',true,'onchange');
+    assert.equal(txt('velocitySource'),'Switching next sample');
+    set('observerSwitch',false,'onchange');
     await wait(160);assert.equal(time,txt('clock'));
     set('pathSwitch',false,'onchange');assert.equal(el('path').innerHTML,'');
     assert.equal(el('pathSwitch').checked,false);
@@ -297,6 +306,7 @@ async function run(){
     const first=start(1122),second=start(1123);
     assert.notEqual(first.forecast,second.forecast);
     assert.deepEqual(start(1122),first);
+    set('observerSwitch',true,'onchange');
     press('newSeed');assert.notEqual(seed(),'1122');
     set('noiseSwitch',false,'onchange');set('pathSwitch',false,'onchange');
     press('hang');
@@ -314,6 +324,8 @@ async function run(){
         set('noiseSwitch',true,'onchange');set('pathSwitch',true,'onchange');
       }
       assert(group('noise','mix-number').every(input=>+input.value>0));
+      assert.equal(velocityInputs().length,n+1);
+      assert.equal(txt('velocitySource'),'Position observer');
       assert.equal(el('hotspots').children.length,n+1);
       assert.equal(txt('timeBudget'),'100 ms budget');
       assert.equal(stage.attrs.viewBox,'0 0 840 412');
@@ -327,6 +339,9 @@ async function run(){
     el('links').children[6].click();
     await until(()=>!el('pause').disabled,'select seven links');
     press('pause');
+    assert.equal(stage.attrs.viewBox,'156 0 528 412');
+    stage.clientWidth=720;window.listeners.resize();assert.equal(stage.attrs.viewBox,'0 0 840 412');
+    stage.clientWidth=340;window.listeners.resize();assert.equal(stage.attrs.viewBox,'156 0 528 412');
     for(let j=0;j<=7;j++){
       const p=point(j);
       assert(pointer('down',p));pointer('move',[p[0]+9,p[1]]);

@@ -43,6 +43,13 @@ $('budget').onchange=()=>{if(model)model.iterations=+$('budget').value};
 $('horizon').onchange=()=>{if(model)model.lookahead=+$('horizon').value};
 $('filter').onchange=()=>{if(model)model.levels.filter=$('filter').checked};
 $('noiseSwitch').onchange=()=>mixer?.setEnabled($('noiseSwitch').checked);
+$('observerSwitch').onchange=()=>{
+  if(!model)return;
+  model.levels.observer=$('observerSwitch').checked;
+  mixer.refresh();
+  flash(model.levels.observer?'Estimating velocities from positions':'Using direct velocity sensors');
+  if(ctrl?.active)render(stamp(),true);
+};
 function note(s,warn=false){put('stateNote',s);$('stateNote').classList.toggle('warn',warn);}
 function flash(s){
   clearTimeout(flashTimer);put('rig-message',s);$('rig-message').hidden=false;
@@ -129,9 +136,14 @@ window.addEventListener('pagehide',e=>{
 });
 window.addEventListener('pageshow',e=>{if(e.persisted)syncPause(false,document.hidden)});
 
+function sizeStage(){
+  if(geometry)stage.setAttribute('viewBox',geometry.frame(stage.clientWidth));
+}
+window.addEventListener('resize',sizeStage);
 function setupStage(){
   geometry=rig({...model.c,live:true,length:Math.max(1,model.plant.lengthScale),targetLength:model.plant.lengthScale});
   geometry.physicalLength=model.plant.lengthScale;
+  sizeStage();
   const nodes=Array.from({length:selected+1},(_,j)=>
     '<g class="pick" id="node-'+j+'" tabindex="0" role="button" aria-label="'+nameOf(j)+'. Use '+(j?'arrow keys':'left or right')+' to push.">'+
     (j?'<circle r="'+(j===selected?15:12)+'"/>':'<rect x="-38" y="-17" width="76" height="34" rx="7"/>')+'</g>');
@@ -184,6 +196,7 @@ function choose(n){
     model.lookahead=+$('horizon').value||0;
     model.iterations=+$('budget').value||64;
     model.levels.filter=$('filter').checked;
+    model.levels.observer=$('observerSwitch').checked;
     physical();
     mixer=noiseMixer($('mixer'),model.c,model.levels,enabled=>{
       $('noiseSwitch').checked=enabled;
@@ -312,6 +325,7 @@ function status(t,z){
   put('latest',r.solver?r.solver.inner+' iters · '+(r.solver.converged?'converged':'inexact'):noSolver?'—':'Waiting');
   put('residuals',r.solver?compact(r.solver.primal)+' / '+compact(r.solver.dual):'—');
   put('impacts',String(r.impacts));put('returns',String(r.plans));
+  put('velocitySource',r.observer!==model.levels.observer?'Switching next sample':r.observer?'Position observer':'Direct sensors');
   put('contacts',r.contacts+' segments');put('over',r.overLimit+' samples');
   put('resolution','Replan every '+Math.round(c.dt*1000)+' ms over '+compact(c.N*c.dt)+' s. The QP refines the next '+r.H+' commands.'+(r.cap<model.iterations?' The GPU cap is currently '+r.cap+' iterations.':' Auto shortens the QP under sustained load.'));
   put('parameters','Estimated mass ×'+compact(r.parameters[0])+', length ×'+compact(r.parameters[1])+', drag '+compact(r.parameters[2])+' N·s/m.');

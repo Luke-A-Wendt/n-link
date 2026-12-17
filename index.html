@@ -25,6 +25,7 @@
    <div class="live-switches" role="group" aria-label="Live controls">
     <label><input type="checkbox" role="switch" id="noiseSwitch" checked autocomplete="off">Noise</label>
     <label><input type="checkbox" role="switch" id="pathSwitch" checked autocomplete="off">Path</label>
+    <label title="Estimate velocities from positions and angles. Switch off to use direct velocity sensors."><input type="checkbox" role="switch" id="observerSwitch" aria-describedby="observerHelp" checked autocomplete="off">Observer</label>
    </div>
    <div class="live-status"><span id="statusLamp"></span><b id="mode" role="status">Starting</b></div>
    <div class="run-tools">
@@ -67,9 +68,10 @@
     <summary>Plant</summary>
     <div class="config-inner" id="plant">
     <div class="line"><h2>Model parameters</h2><button class="link" id="restorePlant">Preset</button></div>
-    <p>Vary the physical model while it moves. The observer estimates these changes from the instruments.</p>
+    <p id="observerHelp">Observer on estimates cart speed and every link’s angular velocity from position and angle measurements. Off uses the velocity sensors directly.</p>
+    <p><a href="math.html#live-velocity-observer">Velocity observer equations</a> · Compare errors in Live signals → Rates.</p>
     <div id="physical"></div>
-    <label class="toggle"><input type="checkbox" id="filter" checked> Adaptive state and model estimator</label>
+    <label class="toggle"><input type="checkbox" id="filter" checked> Filter positions and adapt the model</label>
     <p id="parameters"></p>
     </div>
    </details>
@@ -125,6 +127,7 @@
    <div><dt>Last solver</dt><dd id="lastEngine">—</dd></div>
    <div><dt>Impulses</dt><dd id="impacts">0</dd></div>
    <div><dt>MPC updates</dt><dd id="returns">0</dd></div>
+   <div><dt>Velocity source</dt><dd id="velocitySource">—</dd></div>
    <div><dt>Rail contacts</dt><dd id="contacts">0</dd></div>
    <div><dt>Above target speed</dt><dd id="over">0 samples</dd></div>
   </dl>

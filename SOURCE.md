@@ -8,11 +8,13 @@ There are no CDN, analytics, API key or hosted solver dependencies. Every simula
 
 ## Live control
 
-Use **Noise** at the upper left to mute all state, sensor and motor noise or restore the previous levels. **Path** shows or hides the solid tip trail and dashed forecast together. Both switches leave the controller running.
+Use **Noise** at the upper left to mute all state, sensor and motor noise or restore the previous levels. **Path** shows or hides the solid tip trail and dashed forecast together. **Observer** is on by default. It reconstructs cart velocity and the angular velocity of each link using positions and angles, the applied force and known pushes. Turn it off for direct velocity sensors. All three switches leave the controller running.
+
+Open **Config → Live signals → Rates** to compare the velocity used by MPC against the simulated motion and inspect the error for the cart or a single link. The [velocity observer derivation](math.html#live-velocity-observer) explains the extended Kalman filter. On phones the view stays centered while cropping some horizontal travel at the extremes.
 
 1. Open [Live](index.html) and let the two-link chain swing up, or choose another length from one to seven. One rolling objective drives swing-up, balance and response to disturbances. **Restart** draws a fresh seed. **Config → Set upright** starts directly at the unstable equilibrium.
 2. Drag the cart, any intermediate joint or the free tip. A longer pull gives a larger impulse at release, up to 12 N·s. The cart responds horizontally. A short tap pushes right with 1.5 N·s. Focus a node with Tab and use the arrow keys to push. Hold Shift to triple the keyboard impulse. While paused, a hit changes velocity at the frozen instant.
-3. **Config → Noise** provides one diffusion amplitude per state, a standard deviation per sensor reading and a motor deviation per held command. Every chain uses the same profile from the first command through recovery. Each Gaussian state increment uses the amplitude times the square root of the control period. Set position and angle diffusion to zero for continuous positions. **Plant** changes the physical mass, length and drag and lets you bypass the adaptive estimator.
+3. **Config → Noise** provides one diffusion amplitude per state, a standard deviation per sensor reading and a motor deviation per held command. Every chain uses the same profile from the first command through recovery. Each Gaussian state increment uses the amplitude times the square root of the control period. Set position and angle diffusion to zero for continuous positions. **Plant** changes the physical mass, length and drag and lets you turn off position filtering and parameter adaptation independently of velocity estimation.
 4. **Config → Solver** shows the active device, the reason for any fallback and the live horizon. Tune the iteration cap and number of free QP moves during a swing. Each sample advances 100 ms. Local trajectories span 3.6 to 5 seconds. The worker corrects a shorter sequence of upcoming moves, which can shrink under load. If a deadline expires the local nonlinear plan remains in use.
 5. Open **Live values**, **Live signals** and **Controller activity** inside **Config** to inspect the simulation, tracking, estimation and solver timings. A large impulse or repeated noise may exceed the tracking limits or prevent recovery.
 6. Use `?links=4&engine=auto&seed=1024` to select a specific seed. In **Noise**, **Run** repeats the draws and **New trial** samples a new seed. The same seed can still give different motion when the solver misses a deadline. The live preferences are auto, webgpu, webgl and cpu (Ipopt). GPU counters exclude the startup check.
@@ -42,7 +44,9 @@ A solve can miss its deadline or fail to find a feasible start for a new configu
 Run the following checks at the site root with Node.js 22.7 or later. No npm packages are needed. The interface checks use a simulated DOM with real Node workers. The live and paired impulse checks use Ipopt WASM with simulated time and no wall-clock cutoff. The dispatch test uses scripted worker messages for routing checks. For graphics validation, open Live on a device with a working graphics API. Inspect the constrained startup check, the graphics kernel and the on-time GPU QP counter. The realtime check paces a two-link run for 21 seconds and adds a tip impulse after 16 seconds. Add `--cold` to delay each worker launch by 105 ms. Device performance must be measured separately in the browser.
 
 ```sh
+node authoring/tests/profile.mjs 5 --observer
 node authoring/tests/profile.mjs 5
+node authoring/tests/velocity.mjs
 node authoring/tests/console.mjs
 node authoring/tests/console.mjs --slow-worker
 node authoring/tests/live.mjs --all

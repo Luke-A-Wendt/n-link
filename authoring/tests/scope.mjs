@@ -46,7 +46,7 @@ for(let n=1;n<=7;n++){
     for(let k=1;k<=count;k++){
       const latest=k===count,out=k===count-w-1;
       r.series.push({
-        tick:k,angles:Array.from({length:n},(_,i)=>(k%2?1:-1)*(178+i/5)),
+        tick:k,rates:[.25,...Array(n).fill(-2)],rateError:[.125,...Array(n).fill(.001)],angles:Array.from({length:n},(_,i)=>(k%2?1:-1)*(178+i/5)),
         measured:latest?null:Array(n).fill(out?1e7:1e-6),estimated:latest?null:Array(n).fill(1e-7),
         force:latest?-2:Math.cos(k),tilt:latest?1.75:178,
         cart:latest?.7:Math.sin(k),velocity:latest?-.2:0,hit:k===count-13?1:0
@@ -71,6 +71,12 @@ for(let n=1;n<=7;n++){
         if(i===2){
           assert.deepEqual(read(),['1.00e−6°','1.00e−7°']);
           assert.match(get('osc-data')[0].innerHTML,/e−6/);
+        }
+        if(i===4){
+          assert.equal(links[0].textContent,'Cart');
+          links[0].onclick();assert.deepEqual(read(),['0.25 m/s','0.125 m/s']);
+          links[n].onclick();assert.deepEqual(read(),['−2 rad/s','0.001 rad/s']);
+          assert.match(get('osc-data')[0].innerHTML,/stroke-dasharray="4 4"/);
         }
         if(i===3){
           assert.deepEqual(read(),['5 ms','17']);
