@@ -1,0 +1,97 @@
+.mix-panel {
+  --mix-accent:var(--ink);
+  --mix-edge:var(--line);
+  --mix-dark:#f5f5f5;
+  --mix-mute:var(--muted);
+  --mix-gap:.58rem;
+  --mix-left:5.1rem;
+  container-type:inline-size;
+  display:flex;flex-direction:column;
+  width:100%;min-width:0;max-height:27.75rem;color:var(--mix-dark);
+  line-height:1.35;font-size:.875rem;
+}
+.mix-panel [hidden]{display:none!important}
+.mix-panel .mix-top,.mix-panel .mix-presets{display:flex;align-items:center;gap:.18rem}
+.mix-panel .mix-top{justify-content:space-between;gap:.3rem;flex-wrap:wrap}
+.mix-panel .mix-presets{background:var(--field);padding:.2rem;border-radius:.63rem}
+.mix-panel .mix-presets button{
+  color:var(--muted);font-weight:710;line-height:1.3;font-size:.875rem;white-space:nowrap;
+  background:none;border:1px solid transparent;min-height:2rem;height:auto;min-width:0;
+  padding:.27rem .53rem;box-shadow:none;width:auto;border-radius:.47rem;
+}
+.mix-panel .mix-presets button:hover{background:var(--hover)}
+.mix-panel .mix-presets button[aria-pressed=true]{background:#fff;color:#050505;border-color:#fff;box-shadow:none}
+.mix-panel .mix-count{white-space:nowrap;font-size:.8rem;color:var(--mix-mute);font-variant-numeric:tabular-nums;font-weight:650}
+.mix-panel .mix-info,.mix-panel .mix-error{font-size:.84rem;line-height:1.48;color:var(--mix-mute);margin:.52rem 0}
+.mix-panel .mix-error{color:var(--ink);margin:.36rem 0}
+.mix-panel .mix-line{
+  display:grid;grid-template-columns:var(--mix-left) minmax(0,1fr) minmax(0,1fr);
+  gap:var(--mix-gap);align-items:center;
+}
+.mix-panel .mix-force{padding:.38rem .34rem;background:var(--field);border-radius:.58rem;flex:none}
+.mix-panel .mix-input{--mix-accent:var(--ink);grid-column:span 2;display:flex;align-items:center;gap:.6rem;flex-direction:row-reverse}
+.mix-panel .mix-input .mix-number{width:44%;flex:none}
+.mix-panel .mix-input .mix-fader{min-width:0;flex:1}
+.mix-panel .mix-body{
+  margin-top:.38rem;min-height:0;overflow:auto;overscroll-behavior:contain;
+  scrollbar-width:thin;scrollbar-color:#777 transparent;scroll-padding-top:2.8rem;
+}
+.mix-panel .mix-head{z-index:1;position:sticky;top:0;background:var(--panel);padding:.23rem .33rem .34rem;box-shadow:0 1px 0 var(--mix-edge)}
+.mix-panel .mix-head span{text-align:center;font-weight:750;line-height:1.25;letter-spacing:-.012em;color:var(--mix-accent)}
+.mix-panel .mix-sensor{--mix-accent:var(--ink)}
+.mix-panel .mix-filter{min-height:2rem;font-size:.875rem;font-weight:670;padding:.26rem 1.2rem .26rem .42rem;max-width:100%;width:100%;background-position:right .21rem center;line-height:1.3}
+.mix-panel .mix-pair{border-bottom:1px solid var(--mix-edge)}
+.mix-panel .mix-row{padding:.4rem .34rem .03rem}
+.mix-panel .mix-row+.mix-row{padding-top:.05rem}
+.mix-panel .mix-name{font-weight:720;color:var(--ink);margin-bottom:.44rem}
+.mix-panel .mix-force .mix-name{margin-bottom:0}
+.mix-panel .mix-unit{display:block;font-size:.77rem;color:var(--mix-mute);font-weight:570;margin-top:.1rem;line-height:1.3}
+.mix-panel .mix-cell{min-width:0;width:100%}
+.mix-panel input.mix-number{
+  display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;margin:0;
+  min-height:1.98rem;padding:.23rem .35rem;background:var(--field);
+  font:400 .875rem/1.3 var(--mono,Plex,monospace);color:var(--mix-dark);
+  text-align:right;border:1px solid var(--edge);border-radius:.44rem;appearance:textfield;
+  -moz-appearance:textfield;box-shadow:none;
+}
+.mix-panel input.mix-number::-webkit-outer-spin-button,.mix-panel input.mix-number::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.mix-panel .mix-muted input.mix-number{color:var(--muted);background:var(--panel)}
+.mix-panel input.mix-number:focus{outline:2px solid var(--mix-accent);outline-offset:1px}
+.mix-panel input.mix-number[aria-invalid=true]{outline:2px solid var(--ink)}
+.mix-panel input.mix-fader{
+  --mix-fill:linear-gradient(to right,var(--mix-accent) 0 var(--mix-progress),var(--edge) var(--mix-progress) 100%);
+  appearance:none;-webkit-appearance:none;display:block;margin:0;width:100%;height:1.68rem;min-height:0;
+  padding:0;border:none;background:transparent;accent-color:var(--mix-accent);cursor:pointer;touch-action:pan-y;
+}
+.mix-panel input.mix-fader::-webkit-slider-runnable-track{height:4px;border-radius:3px;background:var(--mix-fill)}
+.mix-panel input.mix-fader::-moz-range-track{height:4px;border-radius:3px;background:var(--mix-fill)}
+.mix-panel input.mix-fader::-webkit-slider-thumb{
+  appearance:none;-webkit-appearance:none;box-sizing:border-box;width:14px;height:14px;margin-top:-5px;
+  border:2px solid var(--panel);border-radius:50%;background:var(--mix-accent);box-shadow:0 0 0 1px var(--mix-accent);
+}
+.mix-panel input.mix-fader::-moz-range-thumb{
+  box-sizing:border-box;width:14px;height:14px;border:2px solid var(--panel);border-radius:50%;
+  background:var(--mix-accent);box-shadow:0 0 0 1px var(--mix-accent);
+}
+.mix-panel .mix-muted input.mix-fader{--mix-accent:#777}
+.mix-panel input.mix-fader:focus-visible{outline:2px solid var(--mix-accent);outline-offset:0;border-radius:.25rem}
+@container (max-width:19rem){
+  .mix-panel .mix-line{--mix-gap:.42rem;--mix-left:4.65rem;padding-inline:.23rem}
+  .mix-panel .mix-unit{font-size:.75rem}
+  .mix-panel .mix-count{font-size:.75rem}
+  .mix-panel .mix-presets button{padding-inline:.35rem}
+  .mix-panel .mix-input{gap:.4rem}
+}
+@media(pointer:coarse){
+  .mix-panel input.mix-number{font-size:1rem;min-height:2.18rem}
+  .mix-panel input.mix-fader{height:2.07rem}
+}
+.trial-seed{display:flex;gap:.5rem;align-items:center;border-top:1px solid #383838;padding-top:.8rem;margin-top:.72rem}
+.trial-seed button{white-space:nowrap;min-height:2.25rem;padding:.35rem .55rem;font-size:.82rem}
+.trial-seed #trialSeed{flex:1;width:7rem;min-width:0;margin:0;padding:.36rem .3rem;font-size:.84rem;min-height:2.25rem;appearance:textfield}
+.trial-seed input::-webkit-inner-spin-button{display:none}
+@media(max-width:390px){
+  .trial-seed{display:grid;grid-template-columns:auto 1fr 1fr}
+  .trial-seed #trialSeed{grid-column:2/-1;width:100%}
+  .trial-seed #repeatSeed{grid-column:1/3}
+}

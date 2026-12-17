@@ -1,0 +1,136 @@
+/* Shared finishing details for the bench and reference. All surfaces and
+   drawing primitives use neutral tones so focus and plot keys need no hue. */
+:root { scrollbar-color:#595959 #0b0b0b; --r:10px }
+.mast .top{justify-content:space-between;min-height:4.2rem;gap:.75rem;flex-wrap:nowrap}
+.mast .brand{
+  font:400 clamp(1.04rem,1.6vw,1.24rem)/1.2 var(--mono);
+  letter-spacing:-.05em;text-transform:none;color:#fff;padding:.6rem 0
+}
+.mast .mathLink{
+  font:400 .875rem/1.15 var(--mono);letter-spacing:.1em;color:#fff;
+  text-decoration:none;padding:.58rem .92rem .56rem 1rem;
+  border:1px solid var(--edge);border-radius:6px;cursor:pointer
+}
+.mast .mathLink:is([aria-current],:hover,:focus-visible){background:#fff;border-color:#fff;color:#000}
+.skip{z-index:5}
+h1,h2,h3{color:#fafafa}
+.lead h1{font-size:clamp(1.8rem,2.7vw,2.4rem);letter-spacing:-.046em}
+.chainSelect>span,.kicker{
+  font:.8rem/1.5 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)
+}
+#links,.osc-view,.mix-panel .mix-presets,.nlp-tabs{
+  border:1px solid var(--line);border-radius:9px;background:#111
+}
+#links{padding:.23rem}
+#links button,#arena button,.osc button,.nlp button,.mix-panel .mix-presets button{border-radius:5px}
+#links button[aria-pressed=true]{background:#fff;color:#000}
+button,select,input[type=number],.tag{border-radius:6px}
+button.main:hover:enabled,.transport .darkButton:hover:enabled{background:#d2d2d2;border-color:#d2d2d2}
+button.link{text-decoration:underline;text-underline-offset:.2em;text-decoration-color:#818181}
+button.link:hover{text-decoration-color:#fff}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:3px}
+select{background-color:var(--field)}
+button:not(:disabled):active{transform:translateY(1px)}
+input[type=number]{caret-color:#fff}
+input[type=range]{margin-inline:0}
+label:has(input[type=checkbox]){cursor:pointer}
+.card,.osc,.nlp,.readingLinks a,.engine-note,dialog{border-radius:var(--r)}
+#statusLamp{background:#fff;box-shadow:0 0 0 4px #ffffff18}
+#statusLamp[data-warn=true]{background:transparent;box-shadow:inset 0 0 0 1.5px #ccc}
+#mode{letter-spacing:.015em}
+#clock,#stepRead{color:#ccc}
+#stage text{paint-order:stroke;stroke:#050505;stroke-width:3px;stroke-linejoin:round}
+#stage .badge{fill:#fff}
+#rig-message{border-color:#777}
+#lab .transport{border-color:var(--line);background:#101010}
+#deviceNote[data-state=offline]{border-left:2px solid #ccc}
+.eventline{color:#bbb}
+#stateNote.warn,#status.warn,.mix-panel .mix-error{
+  border-left:2px solid #dadada;padding-left:.8rem;color:var(--ink)
+}
+.mix-panel .mix-head{background:var(--panel)}
+.mix-panel .mix-head span{font-size:.79rem;min-width:0;overflow-wrap:anywhere}
+.mix-panel .mix-sensor{--mix-accent:#cacaca}
+.mix-panel .mix-number{letter-spacing:-.035em}
+.mix-panel .mix-error{flex:none}
+.mix-panel .mix-body{scrollbar-color:#666 transparent}
+.mix-panel .mix-info{font-size:.82rem;line-height:1.46}
+.mix-panel .mix-fader{accent-color:#fff}
+.mix-panel .mix-force{padding-block:.5rem}
+#plant .toggle input{flex-shrink:0}
+.report b{color:#fff;font-weight:400;letter-spacing:-.04em}
+.report span{color:#ccc}
+.report small{line-height:1.45}
+.runtime dl{row-gap:1.25rem}
+#detail,#timingStats,#interval{background:#151515}
+.osc-data svg text,.nlp svg text,.loopgrid svg{fill:#b0b0b0}
+.osc-key::before{
+  border-radius:0;width:.62rem;height:.51rem;background:#fff;
+  clip-path:polygon(0 0,100% 0,50% 100%)
+}
+#trialReport b,.ok,.bad{font-weight:700}
+.tag.bad{background:transparent;border:1px dashed #aaa}
+.trialTable .bad{text-decoration:underline;text-underline-offset:.17em}
+.summary,summary{color:#eee}
+.prose{color:#d5d5d5}
+.prose :is(strong,b){color:#f8f8f8}
+.prose a,footer a{text-decoration-color:#777}
+.prose a:hover,footer a:hover{text-decoration-color:#fff}
+.prose math{color:#fff}
+.prose math[display="block"]{
+  background:#0d0d0d;border:1px solid var(--line);border-radius:8px;
+  padding:1.1rem 1rem;scrollbar-width:thin;scrollbar-color:#646464 transparent
+}
+.prose table{font-variant-numeric:tabular-nums}
+.prose td,.prose th{vertical-align:top}
+.prose td{color:#d8d8d8}
+.prose th{color:#f6f6f6}
+.prose figure{color:#ccc}
+.prose figure svg{margin:.3rem auto}
+.prose figcaption{color:var(--muted)}
+.prose img{border-radius:8px}
+footer.wrap{padding-bottom:max(1.45rem,env(safe-area-inset-bottom))}
+@media(max-width:950px){
+  .mast .top{min-height:3.6rem}
+  .mast .mathLink{font-size:.8rem}
+}
+@media(max-width:820px){
+  .mast .top{min-height:3.45rem}
+  .console .lead{align-items:center}
+  .console .lead p{max-width:40rem}
+  .mix-panel{max-height:min(32rem,78dvh)}
+  .mix-panel .mix-body{overscroll-behavior:auto}
+  .osc-view button{min-height:2.45rem}
+}
+@media(max-width:520px){
+  .mast .top{min-height:3.2rem}
+  .mast .brand{font-size:1rem}
+  .mast .mathLink{padding:.42rem .72rem .42rem .8rem}
+  .console .lead{margin:.94rem 0 .85rem;gap:.76rem}
+  .console .lead h1{font-size:clamp(1.46rem,6.6vw,1.87rem)}
+  #links button{height:2.25rem}
+  .rigHead b{font-size:.875rem}
+  .mix-panel{max-height:none}
+  .mix-panel .mix-head span{font-size:.78rem}
+  .mix-panel .mix-body{max-height:19rem;min-height:9rem}
+  .mix-panel .mix-info{line-height:1.4}
+  .mix-panel .mix-force{gap:.48rem}
+  .mix-panel .mix-input{gap:.4rem}
+  .mix-panel .mix-unit{font-size:.72rem}
+  .report small{overflow-wrap:anywhere}
+  .report span{font-size:.8rem}
+  .prose math[display="block"]{padding:.8rem .55rem}
+}
+@media(max-width:360px){
+  .mix-panel .mix-head span{font-size:.74rem}
+  .chainSelect>span{font-size:.7rem}
+}
+@media(pointer:coarse){
+  #physical input[type=number],.mix-panel input.mix-number{font-size:1rem}
+  #physical input[type=range]{min-height:1.85rem}
+  input[type=checkbox]{width:1.1rem;height:1.1rem}
+}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+@media(forced-colors:active){
+  #links button[aria-pressed=true],button[aria-selected=true],button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-2px}
+}

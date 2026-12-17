@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 440" width="880" height="440" role="img" aria-labelledby="title description">
+  <title id="title">Absolute angles and gravitational lift for three links</title>
+  <desc id="description">A motor drives the cart horizontally. Each link angle is measured counterclockwise from a horizontal ray at its own pivot. The first, second and third tip masses rise by two, four and six link lengths as the chain moves from hanging to upright.</desc>
+  <defs>
+    <marker id="axis" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path fill="#ddd" d="M0 0L10 5L0 10L2 5Z"/></marker>
+    <marker id="force" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="5.3" markerHeight="5.3" orient="auto-start-reverse"><path fill="#c8c8c8" d="M0 0L10 5L0 10L2 5Z"/></marker>
+    <marker id="angle" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path fill="#fff" d="M0 0L10 5L0 10L2 5Z"/></marker>
+    <g id="joint"><circle r="10" fill="#ededed"/><circle r="6.5" fill="#111"/><circle r="2.5" fill="#ededed"/></g>
+    <g id="upper"><circle r="7" fill="#fff"/><circle r="2.5" fill="#101010"/></g>
+    <g id="lower"><circle r="7" fill="#101010" stroke="#999" stroke-width="2.5"/><circle r="2.5" fill="#999"/></g>
+  </defs>
+  <rect width="880" height="440" rx="16" fill="#101010"/>
+  <g font-family="DejaVu Sans, sans-serif" fill="#ededed">
+    <path d="M513 24V416" stroke="#444" stroke-width="1.5"/>
+    <g font-size="17" font-weight="600">
+      <text x="25" y="36">Absolute link angles</text>
+      <text x="543" y="36">Rise of each mass</text>
+    </g>
+    <g fill="none" stroke="#ddd" stroke-width="1.7" marker-end="url(#axis)">
+      <path d="M46 318V83"/>
+      <path d="M46 318H476"/>
+    </g>
+    <g stroke="#777" stroke-width="1.5" stroke-dasharray="5 5">
+      <path d="M280.28 219.95H413M226.18 103.94H393"/>
+      <path d="M46 318V410M198 365V410"/>
+    </g>
+    <path d="M46 396H198" stroke="#ddd" stroke-width="1.5" marker-start="url(#axis)" marker-end="url(#axis)"/>
+    <g fill="#ededed" font-size="21" font-style="italic" font-family="DejaVu Serif,serif">
+      <text x="28" y="78">y</text>
+      <text x="466" y="307">x</text>
+      <text x="116" y="417">p</text>
+    </g>
+    <g fill="#c8c8c8" font-size="22" font-style="italic" font-family="DejaVu Serif,serif">
+      <path d="M448 73V146" stroke="#c8c8c8" stroke-width="3.7" marker-end="url(#force)"/>
+      <path d="M261 343H392" stroke="#c8c8c8" stroke-width="3.7" marker-end="url(#force)"/>
+      <text x="460" y="111">g</text><text x="405" y="350">u</text>
+    </g>
+    <g fill="#ededed">
+      <path d="M69 363H460" stroke="#999" stroke-width="3"/>
+      <rect x="131" y="318" width="134" height="35" rx="8"/>
+      <circle cx="151" cy="354" r="9"/><circle cx="245" cy="354" r="9"/>
+      <circle cx="151" cy="354" r="4" fill="#444"/><circle cx="245" cy="354" r="4" fill="#444"/>
+      <text x="198" y="343" font-size="16" text-anchor="middle" fill="#101010">cart</text>
+    </g>
+    <g fill="#2f2f2f">
+      <path d="M198 318h37A37 37 0 0 0 221.78 289.66Z"/>
+      <path d="M280.28 219.95h35A35 35 0 0 0 265.49 188.23Z"/>
+      <path d="M226.18 103.94h57A57 57 0 0 0 280.69 87.27Z"/>
+    </g>
+    <g stroke="#fff" fill="none" stroke-width="2.2" marker-end="url(#angle)">
+      <path d="M235 318A37 37 0 0 0 224.5 292.18"/>
+      <path d="M315.28 219.95A35 35 0 0 0 268.95 186.85"/>
+      <path d="M283.18 103.94A57 57 0 0 0 281.66 90.75"/>
+    </g>
+    <path d="M198 318L280.28 219.95L226.18 103.94L348.59 66.52" fill="none" stroke="#ededed" stroke-width="6" stroke-linejoin="round"/>
+    <use href="#joint" x="198" y="318"/><use href="#joint" x="280.28" y="219.95"/>
+    <use href="#joint" x="226.18" y="103.94"/><use href="#joint" x="348.59" y="66.52"/>
+    <g font-size="23" font-family="DejaVu Serif,serif" font-style="italic">
+      <g fill="#fff">
+        <text x="244" y="302">θ₁</text><text x="309" y="180">θ₂</text><text x="320" y="99">θ₃</text>
+      </g>
+      <text x="157" y="305">r₀</text><text x="285" y="246">r₁</text>
+      <text x="184" y="111">r₂</text><text x="363" y="70">r₃</text>
+      <text x="215" y="258">ℓ</text>
+    </g>
+    <g stroke="#444" stroke-width="1.2" stroke-dasharray="4 5">
+      <path d="M630 87H828M630 134H767M630 181H706M630 275H706M630 322H767M630 369H828"/>
+    </g>
+    <path d="M630 228V369" stroke="#999" stroke-width="4"/>
+    <path d="M630 228V87" stroke="#fff" stroke-width="4"/>
+    <path d="M553 228H662" stroke="#ededed" stroke-width="2"/>
+    <path d="M621 228l9-12 9 12z" fill="#ededed"/>
+    <g font-size="16">
+      <text x="545" y="77" fill="#fff">Upright</text>
+      <text x="545" y="393" fill="#ccc">Hanging</text>
+      <text x="545" y="220">Pivot</text>
+    </g>
+    <use href="#upper" x="630" y="87"/><use href="#upper" x="630" y="134"/><use href="#upper" x="630" y="181"/>
+    <use href="#lower" x="630" y="275"/><use href="#lower" x="630" y="322"/><use href="#lower" x="630" y="369"/>
+    <g stroke="#c8c8c8" stroke-width="2.3" marker-end="url(#force)">
+      <path d="M695 275V181"/><path d="M756 322V134"/><path d="M817 369V87"/>
+    </g>
+    <g text-anchor="middle" font-size="20" fill="#c8c8c8" font-family="DejaVu Serif,serif" stroke="#101010" stroke-width="9" paint-order="stroke">
+      <text x="695" y="235">2ℓ</text><text x="756" y="235">4ℓ</text><text x="817" y="235">6ℓ</text>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,49 @@
+.osc{
+  background:var(--panel);border:1px solid var(--line);color:var(--ink);
+  border-radius:15px;padding:clamp(.875rem,1.6vw,1.45rem);min-width:0;
+  container-type:inline-size;font-variant-numeric:tabular-nums;line-height:1.45;
+}
+.osc [hidden]{display:none!important}
+.osc-head,.osc-title,.osc-view,.osc-links,.osc-row,.osc-foot,.osc-key{
+  display:flex;align-items:center;flex-wrap:wrap;gap:.55rem
+}
+.osc-head,.osc-row,.osc-foot{justify-content:space-between}
+.osc-title{gap:.85rem;align-items:baseline}
+.osc-title h2{font-size:1.23rem;font-weight:750;letter-spacing:-.03em}
+.osc-title span,.osc-foot{font-size:.875rem;color:var(--muted)}
+.osc-view{background:var(--field);padding:.22rem;border-radius:.7rem;gap:.16rem}
+.osc button{
+  color:var(--muted);font-weight:680;border:1px solid transparent;background:none;
+  border-radius:.5rem;min-height:2.2rem;line-height:1.35;font-size:.875rem;
+  padding:.43rem .83rem;white-space:nowrap;min-width:0
+}
+.osc button:hover{background:var(--hover)}
+.osc-view button[aria-pressed=true]{background:#fff;color:#050505;border-color:var(--line);box-shadow:none}
+.osc-links{margin-top:.95rem;gap:.34rem}
+.osc-links button{border-color:var(--line);padding:.28rem .62rem;min-height:1.97rem}
+.osc-links button[aria-pressed=true]{color:#050505;background:#fff;border-color:#fff}
+.osc-plots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.65rem;margin-top:1.2rem}
+.osc-plot{min-width:0}
+.osc-row{gap:.22rem .55rem;line-height:1.45}
+.osc-row h3{font-size:.94rem;font-weight:700;letter-spacing:-.012em}
+.osc-value{font:.94rem var(--mono,monospace)}
+.osc-data{margin-top:.68rem;width:100%;min-width:0}
+.osc-data svg{display:block;width:100%;height:auto;overflow:visible}
+.osc-data text{font:12px var(--mono,monospace);fill:var(--muted)}
+.osc-foot{margin-top:.85rem;gap:.5rem 1.3rem}
+.osc-foot p{margin:0;flex:1 1 15rem}
+.osc-key{font-weight:680;gap:.4rem;color:var(--ink)}
+.osc-key:before{display:inline-block;content:"";width:.46rem;height:.46rem;border-radius:50%;background:#fff}
+@container (max-width:670px){
+  .osc-plots{grid-template-columns:minmax(0,1fr);gap:1.2rem}
+  .osc-head{gap:.85rem}
+}
+@container (max-width:470px){
+  .osc-view{width:100%;gap:.12rem}
+  .osc-view button{padding:.43rem .3rem;flex:1 0 auto}
+  .osc-links{gap:.25rem}
+  .osc-links button{padding:.3rem .49rem}
+}
+@container (max-width:300px){
+  .osc-view{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+}

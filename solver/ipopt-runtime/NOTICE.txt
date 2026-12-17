@@ -1,0 +1,12 @@
+The CPU engine uses Ipopt 3.14.19 with MUMPS, via CasADi 3.8.2.
+The JavaScript, WebAssembly core and Ipopt plugin are from the official
+@casadi/casadi-wasm 3.8.2 npm distribution. libcasadi_nlpsol_ipopt.so is deployed
+as ipopt.wasm. casadi.js includes a small documented fix binding delete() to the
+underlying indexed object so that explicit cleanup unregisters its finalizer. Each module is replaceable independently in this directory.
+Package and source:
+https://www.npmjs.com/package/@casadi/casadi-wasm/v/3.8.2
+https://github.com/casadi/casadi/tree/3.8.2
+https://github.com/coin-or/Ipopt/tree/releases/3.14.19
+The licenses folder preserves the license texts distributed with the package.
+
+CasADi is available under LGPL-3.0-or-later. Ipopt is available under EPL-2.0.

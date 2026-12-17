@@ -1,0 +1,168 @@
+/* The live view stands alone. Native disclosures below it contain the instruments. */
+body:has(.console) .top,.console{max-width:1160px}
+.console{padding-bottom:2rem}
+.console .lead{margin:clamp(1.1rem,3.2svh,2.3rem) 0 clamp(1.05rem,2.65svh,2rem)}
+.console .lead p{font-size:1rem}
+.console .lead h1{line-height:1.14}
+#arena{
+ background-color:#060606;
+ background-image:radial-gradient(circle,#252525 .85px,transparent 1px);
+ background-position:center;background-size:24px 24px;
+ border-color:#323232;
+}
+#arena .rigHead{padding:1rem 1.3rem .35rem;gap:.5rem}
+#arena .rigHead{flex-wrap:wrap}
+#arena .live-status{margin-left:auto;padding:0 .72rem 0 .4rem;min-width:0}
+#arena .rigHead .live-switches{gap:clamp(1rem,2vw,1.65rem);flex-wrap:wrap}
+#arena .live-switches label{
+  display:inline-flex;align-items:center;gap:.5rem;min-height:2.65rem;
+  font-size:.9rem;font-weight:600;white-space:nowrap;user-select:none;color:#ebebeb
+}
+#arena .live-switches input{
+  appearance:none;display:grid;align-items:center;cursor:pointer;
+  width:2.22rem;height:1.28rem;margin:0;padding:0 .18rem;
+  background:#282828;border:1px solid #777;border-radius:1rem
+}
+#arena .live-switches input::before{
+  content:"";width:.82rem;height:.82rem;border-radius:50%;background:#ddd
+}
+#arena .live-switches input:checked{background:#f4f4f4;border-color:#f4f4f4}
+#arena .live-switches input:checked::before{justify-self:end;background:#080808}
+@media(forced-colors:active){
+  #arena .live-switches input{appearance:auto;width:1.2rem}
+  #arena .live-switches input::before{display:none}
+}
+@media(max-width:720px){
+  #arena .live-switches{flex-basis:100%}
+  #arena .live-status{margin-left:0;padding-right:0}
+}
+#arena #mode{font:400 .92rem/1.35 var(--mono);color:#e8e8e8;letter-spacing:-.02em}
+#arena #statusLamp{flex-shrink:0;height:.48rem;width:.48rem;box-shadow:0 0 0 4px #ffffff12}
+#arena .run-tools{gap:.48rem}
+#arena .run-tools button{
+  background:#101010;border:1px solid #383838;min-height:2.42rem;
+  padding:.45rem .86rem;line-height:1.1;gap:.44rem;font-size:.875rem;
+  color:#eee;white-space:nowrap;font-weight:650;border-radius:7px
+}
+#arena .run-tools button:hover:enabled{border-color:#999;background:#212121}
+#arena .run-tools svg{height:1.03rem;width:1.03rem;stroke-width:1.7}
+#arena #pause .bars{stroke-width:3}
+#pause .play,#pause[data-paused=true] .bars{display:none}
+#pause[data-paused=true] .play{display:block;fill:currentColor}
+#arena #stage{
+  flex:none;width:100%;height:auto;aspect-ratio:840/412;
+  max-height:clamp(17rem,calc(100svh - 21rem),38rem);min-height:0;
+  margin:0 auto 1.1rem;overflow:hidden;user-select:none;touch-action:none;
+  -webkit-user-select:none;-webkit-tap-highlight-color:transparent
+}
+#arena #stage[data-hit=true]{cursor:grab}
+#arena #stage[data-aim=true]{cursor:grabbing}
+#arena #effect{pointer-events:none}
+#arena .pick{fill:transparent;stroke:none;outline:none}
+#stage .pick:is([data-lit=true],:focus-visible){fill:#ffffff30;stroke:#fff;stroke-width:1.5}
+#arena #stage text{font-size:14px}
+#rig-message{
+ position:absolute;left:50%;transform:translateX(-50%);bottom:.95rem;
+ max-width:94%;width:max-content;background:#111;color:var(--ink);font-size:.9rem;
+ border:1px solid var(--edge);border-radius:.5rem;padding:.5rem .86rem;pointer-events:none
+}
+#config{margin-top:.85rem;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+#config summary{
+ display:flex;align-items:center;gap:.75rem;padding:.92rem 0;
+ font-size:1rem;font-weight:640;list-style:none;transition:color .12s;
+ cursor:pointer;user-select:none
+}
+#config>summary{padding:1.05rem 1.4rem;color:#fff}
+#config summary::-webkit-details-marker{display:none}
+#config summary::after{
+ content:"";width:.48rem;height:.48rem;border:solid #aaa;border-width:0 1.5px 1.5px 0;
+ margin:-.2rem .35rem 0 auto;transform:rotate(45deg);transition:transform .18s
+}
+#config[open]>summary::after,#config details[open]>summary::after{transform:rotate(225deg);margin-top:.25rem}
+#config summary svg{width:1.3rem;height:1.3rem;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round}
+#config summary:hover{color:#fff}
+#config summary:hover::after{border-color:#fff}
+#config summary:focus-visible{outline-offset:-3px}
+#config .config-body{padding:0 1.4rem}
+#config .quick{display:flex;align-items:center;justify-content:space-between;gap:.85rem;flex-wrap:wrap;padding:.95rem 0;border-top:1px solid var(--line)}
+#config .keys{padding:0}
+#config .quick button{padding:.4rem .75rem;min-height:2.35rem}
+#config details{border-top:1px solid var(--line)}
+#config details>summary{color:#ccc;font-size:.97rem}
+#config details[open]>summary,#config details>summary:hover{color:white}
+#config .config-inner{padding:.3rem 0 1.45rem}
+#config h2{font-size:1.05rem;line-height:1.5}
+#config p{margin:0;font-size:.92rem;line-height:1.56;color:var(--muted)}
+#config a{font-size:.9rem;text-decoration-color:#777}
+#config #noise{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(1rem,4vw,3.2rem)}
+#config .seed-controls{display:grid;align-content:start;gap:.72rem}
+#config #mixer{min-width:0}
+#config .trial-seed{margin:0;padding:.45rem 0;border:0}
+#config #chip{font:400 .83rem/1.3 var(--mono);color:#aaa}
+#config #solver,#config #plant{display:grid;gap:.9rem;max-width:48rem}
+#deviceNote{background:var(--field);padding:.92rem 1rem;border-radius:7px;color:var(--ink);overflow-wrap:anywhere}
+#deviceNote #route{font-weight:630}
+#config #deviceNote p{font-size:.875rem;line-height:1.46;margin-top:.26rem}
+#deviceNote button{margin-top:.45rem}
+#physical{display:grid;gap:.73rem}
+#physical label{font-size:.92rem}
+#physical input[type=number]{width:6.7rem;margin:0;padding:.3rem .4rem .3rem .6rem;min-height:2rem}
+#physical input[type=range]{width:100%;margin:.46rem 0 0;cursor:pointer}
+.toggle{display:flex;align-items:center;gap:.45rem}
+.toggle input{margin:0;width:1rem;height:1rem}
+#config #stateNote{margin:0 0 1.18rem}
+#config #metrics{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:1.38rem;padding:.25rem 0 1.38rem}
+#config #metrics div{padding:0 .3rem 0 0;border:0;overflow-wrap:anywhere}
+#config #metrics span{font-size:.88rem}
+#config #metrics b{font:400 clamp(1.14rem,1.94vw,1.52rem)/1.65 var(--mono)}
+#config #scope{padding-bottom:1.15rem}
+#config .osc{padding:0;background:none;border:0}
+#config .osc-title h2{display:none}
+#config .runtime{padding:0 0 1.2rem}
+.runtime dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin:0 0 1rem;border-bottom:1px solid var(--line);padding:.28rem 0 1.15rem}
+.runtime dt{font-size:.875rem;color:var(--muted)}
+.runtime dd{margin:.24em 0 0;font:400 .98rem var(--mono);overflow-wrap:anywhere}
+#config .runtime p{margin-bottom:.65rem}
+#config footer{border-top:1px solid var(--line);gap:.85rem;justify-content:space-between;flex-wrap:wrap;padding:1.2rem 0}
+#config footer div{gap:1rem}
+@media(max-width:970px){
+  .console .chainSelect{width:100%}
+  .console #links{flex:1}
+  .console #links button{flex:1;height:2.4rem}
+  #arena #stage{max-height:clamp(15rem,calc(100svh - 23rem),34rem)}
+  .runtime dl{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:780px){
+  #config #noise{grid-template-columns:minmax(0,1fr)}
+  #config .seed-controls{padding-top:.8rem;border-top:1px solid var(--line)}
+  #arena .rigHead{padding:.75rem .88rem .3rem}
+  #config>summary{padding:1rem}
+  #config .config-body{padding:0 1rem}
+  #config #metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #arena #stage{aspect-ratio:1.53;max-height:55svh;margin:.5rem auto 1rem}
+  #arena #stage text{font-size:19px}
+}
+@media(max-width:520px){
+  .console .lead p{font-size:.93rem;line-height:1.45}
+  #arena .rigHead{padding:.65rem .58rem .18rem}
+  #arena .rigHead>div{gap:.42rem}
+  #arena #mode{font-size:.79rem}
+  #arena .run-tools button{padding:.4rem .6rem;min-height:2.4rem}
+  #arena #stage{aspect-ratio:1.28;max-height:49svh;margin:.45rem auto .8rem}
+  #arena #stage text{font-size:21px}
+  #config .quick{gap:.72rem}
+  #config .quick button{width:100%;min-height:2.5rem}
+  #config .keys{gap:1.16rem}
+  #config .keys label{font-size:.875rem}
+  #config .config-body{padding:0 .84rem}
+  #config .pair{grid-template-columns:1fr}
+  #config #metrics small{font-size:.8rem}
+  #config .runtime dd{font-size:.88rem}
+  #config .trial-seed{flex-wrap:wrap}
+  #config .trial-seed #trialSeed{font-size:1rem}
+}
+@media(max-width:430px){
+  #arena .run-tools button{font-size:.82rem;gap:.24rem;padding:.4rem .48rem}
+  #arena .run-tools button svg{display:none}
+}
+@media(prefers-reduced-motion:reduce){#config summary::after{transition:none}}
