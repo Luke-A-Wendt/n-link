@@ -17,10 +17,10 @@ for(let n=1;n<=7;n++)for(const length of [.7,1,1.3]){
   assert(model.background.includes('r="5" fill="#fff"'));
   for(const pos of [-rail,0,rail]){
     const a=+model.points([pos,...Array(n).fill(0)],length)[0][0].toFixed(2);
-    assert(model.background.includes('points="'+a+',236 '+a+',243"'));
+    assert(model.background.includes('points="'+a+',242 '+a+',249"'));
   }
   const origin=model.points([0,...Array(n).fill(0)],length)[0];
-  assert.deepEqual(origin,[420,206]);
+  assert.deepEqual(origin,[420,212]);
   for(const cart of [-rail,0,rail])for(let i=0;i<64;i++){
     const state=[cart,...Array(n).fill(i*Math.PI/32)];
     const points=model.points(state,length);

@@ -5,7 +5,7 @@ const line=(pts,color,width,style='')=>'<polyline fill="none" stroke="'+color+'"
 const label=(x,y,s,a='middle')=>'<text x="'+f(x)+'" y="'+y+'" text-anchor="'+a+'">'+s+'</text>';
 const defs='<defs><pattern id="dots" width="24" height="24" x="12" y="12" patternUnits="userSpaceOnUse"><circle r="1.1" cx="12" cy="12" fill="#555" opacity=".49"/></pattern><linearGradient id="casing" x2="0%" y2="100%"><stop stop-color="#fff"/><stop offset="1" stop-color="#a0a0a0"/></linearGradient><radialGradient id="tipMetal" cx=".36" cy=".28" r=".8"><stop stop-color="#fff"/><stop offset=".55" stop-color="#eee"/><stop offset="1" stop-color="#bbb"/></radialGradient></defs>';
 export function rig(c){
-  const mid=206,n=c.links,L=Math.max(1,c.length);
+  const mid=212,n=c.links,L=Math.max(1,c.length);
   // At either rail stop, even a fully horizontal chain must fit. Keep
   // space for the 153-unit drive arrow as well as the joints and wheels.
   const unit=Math.min(177/(n*L),377/(c.rail+n*L),c.live?256/c.rail:Infinity);
@@ -20,7 +20,7 @@ export function rig(c){
   const scale=unit<60?2:1;
   let background=c.live?defs:defs+'<rect width="840" height="412" fill="url(#dots)"/>';
   if(!c.live)for(let j=1;j<n;j++)background+=dot(end,mid-j*spacing,5,'#0a0a0a','#a0a0a0',1.5);
-  background+=dot(end,T,5,'#fff')+label(end+(end<604?22:-22),f(T+5),'Goal',end<604?'start':'end');
+  background+=dot(end,T,5,'#fff')+label(end,f(T-18),'Goal');
   background+=line([[rail-35,mid+25],[right+35,mid+25]],'#0a0a0a',11)+line([[rail-35,mid+23],[right+35,mid+23]],'#bbb',3)+line([[rail-35,mid+29],[right+35,mid+29]],'#666',1);
   if(!c.live)background+=label(rail-3,mid+56,'−'+c.rail+' m','end')+label(right+3,mid+56,'+'+c.rail+' m','start')+label(420,mid+56,'0');
   for(let j=1;j<c.rail*4;j++)for(const sign of [-1,1]){
